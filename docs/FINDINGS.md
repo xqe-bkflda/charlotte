@@ -906,3 +906,35 @@ public static String takeError(String id) { return ERRS.remove(id); }
 ### 验证
 真机（虚拟机）空状态首搜「男娘」：**104 条命中、31/31 跑完、零错误行**，
 滚到底部逐行检查无 `no call` / `empty` / `风控`。第二轮同样正常。
+
+---
+
+## 发布到 GitHub
+
+- 仓库：`xqe-bkflda/charlotte`（public）
+- Pages：`https://xqe-bkflda.github.io/charlotte/`（源：main /docs）
+- Release：`v2.0`，资产 `charlotte-android-2.0.apk`（115,580 字节）
+
+### 发布前做的三件事
+1. **清本地路径**：本文档里所有本机绝对路径（工作目录、外置存储、临时目录）
+   全替换成占位描述，避免把本机目录结构带出去。
+2. **签名密码不硬编码**：`build.sh` 原来把 `pass:android123` 写在命令行里，
+   改成 `KSPASS=${KSPASS:?...}` 必填环境变量，README 同步说明。
+3. **`.gitignore` 排除 `keys/`**：签名私钥不能进仓库。
+
+### build.sh 可移植化
+原来硬编码了 SDK 的绝对路径和系统 aapt 的绝对路径。
+但本机 SDK 里的 aapt 是 **x86-64 二进制**，在 ARM 机器上根本起不来
+（`cannot execute: required file not found`），实际用的是 Debian 包自带的
+`/usr/lib/android-sdk/build-tools/debian/aapt`。
+所以加了个 `pick()`：先找 PATH，再回落 SDK/build-tools。
+`android.jar` 也做了三处探测（`platforms/android-34`、`android-34`、系统路径）。
+用 `ANDROID_HOME=… KS=… KSPASS=… ./build.sh` 验证通过，
+产物 115,580 字节与主项目一致。
+
+### 网络坑
+`git` 全局配了一个本地 HTTP 代理，但那代理没在跑。
+推送要么 `-c http.proxy= -c https.proxy=` 绕开，要么直接失败。
+`gh api` 走的是自己的通道，不受该配置影响 —— 所以最后一次提交
+（build.sh 密码改造 + README 说明）是用 `gh api ... /contents/... -X PUT`
+直接提交的，比反复重试 git push 靠谱。
