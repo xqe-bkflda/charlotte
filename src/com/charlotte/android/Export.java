@@ -1,0 +1,458 @@
+package com.charlotte.android;
+
+import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStreamWriter;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * 结果导出：一次搜索的全部命中 → 本地文件。
+ *
+ * <p>两种格式同时写（用户不用选）：
+ * <ul>
+ *   <li>{@code .txt} —— sherlock 那套终端版式，直接能看能贴</li>
+ *   <li>{@code .json} —— 结构化，方便脚本再处理</li>
+ * </ul>
+ *
+ * <p>落盘位置按 Android 版本分：
+ * <ul>
+ *   <li>API 29+：App 专属外部目录 {@code Android/data/com.charlotte.android/files/exports}，
+ *       不需要任何权限，用户能从文件管理器进得去</li>
+ *   <li>API 24–28：{@code /sdcard/Download/Charlotte}，WRITE_EXTERNAL_STORAGE 已声明</li>
+ * </ul>
+ */
+public final class Export {
+
+    /** 一条导出记录。 */
+    public static final class Row {
+        public final String site;
+        public final Hit hit;
+        public Row(String site, Hit hit) { this.site = site; this.hit = hit; }
+    }
+
+    private Export() {}
+
+    /**
+     * 导出目录 —— **必须是用户能在文件管理器里看见的地方**。
+     *
+     * <p>v2.0 初版写到 {@code Android/data/com.charlotte.android/files/exports}，结果是：
+     * Android 11+ 的文件管理器不允许进 {@code Android/data}，用户在手机里翻不到，
+     * 于是「没见到保存到本地的地方」。现在统一落到公共下载目录。
+     *
+     * <ul>
+     *   <li>API 29+：{@code /sdcard/Download/Charlotte}，走 MediaStore 不需要权限</li>
+     *   <li>API 24–28：同一个路径，WRITE_EXTERNAL_STORAGE 已声明</li>
+     * </ul>
+     */
+    public static File dir(Context c) {
+        File base = new File(Environment.getExternalStoragePublicDirectory(
+                Environment.DIRECTORY_DOWNLOADS), "Charlotte");
+        if (!base.exists()) { try { base.mkdirs(); } catch (Throwable ignored) {} }
+        if (!base.canWrite()) {
+            // 实在写不了（极少数 ROM）再退回 App 专属目录，至少别丢结果
+            File fb = c.getExternalFilesDir(null);
+            if (fb != null) {
+                File alt = new File(fb, "exports");
+                if (!alt.exists()) { try { alt.mkdirs(); } catch (Throwable ignored) {} }
+                return alt;
+            }
+        }
+        return base;
+    }
+
+    /** 写 txt + json，返回写出的文件（txt 在前）。 */
+    public static List<File> write(Context c, String keyword,
+                                   List<Row> rows, List<String> errs) throws Exception {
+        String stamp = new SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(new Date());
+        String safe = keyword == null ? "unknown" : keyword.replaceAll("[\\\\/:*?\"<>|\\s]+", "_");
+        if (safe.length() > 40) safe = safe.substring(0, 40);
+        File d = dir(c);
+
+        File txt = new File(d, "charlotte-" + safe + "-" + stamp + ".txt");
+        writeText(txt, keyword, rows, errs);
+
+        File json = new File(d, "charlotte-" + safe + "-" + stamp + ".json");
+        writeJson(json, keyword, rows, errs);
+
+        File html = new File(d, "charlotte-" + safe + "-" + stamp + ".html");
+        writeHtml(html, keyword, rows, errs);
+
+        List<File> out = new ArrayList<File>();
+        out.add(html);   // html 放第一个：分享面板默认给最直观的那个
+        out.add(txt);
+        out.add(json);
+        return out;
+    }
+
+    private static void writeText(File f, String kw, List<Row> rows, List<String> errs) throws Exception {
+        StringBuilder sb = new StringBuilder();
+        sb.append("# Charlotte 2.0 · 用户名检索结果\n");
+        sb.append("# username: ").append(kw).append('\n');
+        sb.append("# time: ").append(new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US)
+                .format(new Date())).append('\n');
+        sb.append("# results: ").append(rows.size()).append('\n');
+        sb.append('\n');
+        sb.append("[*] checking username ").append(kw).append('\n');
+
+        String lastSite = null;
+        for (Row r : rows) {
+            if (lastSite == null || !lastSite.equals(r.site)) {
+                if (lastSite != null) sb.append('\n');
+                lastSite = r.site;
+            }
+            Hit h = r.hit;
+            sb.append("[+] ").append(r.site).append(": ")
+              .append(h.name.length() > 0 ? h.name : h.handle).append('\n');
+            StringBuilder d = new StringBuilder();
+            if (h.meta.length() > 0) d.append(h.meta);
+            if (h.handle.length() > 0) {
+                if (d.length() > 0) d.append(" · ");
+                d.append(h.handle);
+            }
+            if (h.desc.length() > 0) {
+                if (d.length() > 0) d.append(" · ");
+                d.append(h.desc);
+            }
+            if (d.length() > 0) sb.append("    ").append(d).append('\n');
+            if (h.url.length() > 0) sb.append("    ").append(h.url).append('\n');
+        }
+
+        if (!errs.isEmpty()) {
+            sb.append('\n');
+            for (String e : errs) sb.append("[-] ").append(e).append('\n');
+        }
+        sb.append('\n');
+        sb.append("[*] search completed · ").append(rows.size()).append(" results\n");
+
+        FileOutputStream fo = new FileOutputStream(f);
+        try {
+            OutputStreamWriter w = new OutputStreamWriter(fo, "UTF-8");
+            w.write(sb.toString());
+            w.flush();
+        } finally {
+            try { fo.close(); } catch (Throwable ignored) {}
+        }
+    }
+
+    /**
+     * HTML 报告 —— 参照 maigret 的 {@code --html} 输出做的单文件版本。
+     *
+     * <p>特点：没有任何外部依赖（不引 CDN、不引字体、不引 JS 库），
+     * 整个文件可以离线双击打开，也可以直接发微信/邮件给别人看。
+     *
+     * <p>结构：顶部标题 + 统计卡 → 按平台分组的命中卡片 → 底部失败清单 + 免责声明。
+     * 响应式（@media），手机竖屏一列、横屏两列。
+     */
+    private static void writeHtml(File f, String kw, List<Row> rows, List<String> errs)
+            throws Exception {
+        String stamp = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date());
+
+        // 按平台分组（保持首次出现顺序）
+        java.util.LinkedHashMap<String, List<Row>> groups =
+                new java.util.LinkedHashMap<String, List<Row>>();
+        for (Row r : rows) {
+            List<Row> l = groups.get(r.site);
+            if (l == null) { l = new ArrayList<Row>(); groups.put(r.site, l); }
+            l.add(r);
+        }
+
+        StringBuilder h = new StringBuilder(8192);
+        h.append("<!doctype html>\n<html lang=\"zh-CN\"><head><meta charset=\"utf-8\">\n");
+        h.append("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">\n");
+        h.append("<title>").append(hEsc(kw)).append(" · charlotte-android</title>\n");
+        h.append("<style>\n").append(CSS).append("\n</style></head><body>\n");
+
+        h.append("<header><div class=\"wrap\">\n");
+        h.append("<div class=\"brand\">charlotte-android<span class=\"v\">")
+         .append(hEsc(version())).append("</span></div>\n");
+        h.append("<h1>").append(hEsc(kw)).append("</h1>\n");
+        h.append("<div class=\"meta\">").append(hEsc(stamp)).append("</div>\n");
+        h.append("<div class=\"stats\">\n");
+        h.append("<div class=\"stat\"><b>").append(rows.size())
+         .append("</b><span>条命中</span></div>\n");
+        h.append("<div class=\"stat\"><b>").append(groups.size())
+         .append("</b><span>个平台</span></div>\n");
+        h.append("<div class=\"stat\"><b>").append(errs.size())
+         .append("</b><span>个失败</span></div>\n");
+        h.append("</div></div></header>\n");
+
+        h.append("<main class=\"wrap\">\n");
+
+        for (java.util.Map.Entry<String, List<Row>> e : groups.entrySet()) {
+            String site = e.getKey();
+            List<Row> list = e.getValue();
+            h.append("<section>\n<h2><i style=\"background:").append(brandHex(site))
+             .append("\"></i>").append(hEsc(site))
+             .append("<em>").append(list.size()).append("</em></h2>\n<div class=\"grid\">\n");
+            for (Row r : list) {
+                Hit hit = r.hit;
+                String name = hit.name.length() > 0 ? hit.name : hit.handle;
+                h.append("<article class=\"card\">\n");
+                h.append("<div class=\"ava\" style=\"background:").append(brandHex(site))
+                 .append("\">").append(hEsc(firstChar(name))).append("</div>\n");
+                h.append("<div class=\"cbody\">\n");
+                h.append("<div class=\"cname\">").append(hEsc(name)).append("</div>\n");
+                StringBuilder sub = new StringBuilder();
+                if (hit.meta.length() > 0) sub.append(hit.meta);
+                if (hit.handle.length() > 0) {
+                    if (sub.length() > 0) sub.append(" · ");
+                    sub.append(hit.handle);
+                }
+                if (sub.length() > 0) {
+                    h.append("<div class=\"cmeta\">").append(hEsc(sub.toString())).append("</div>\n");
+                }
+                if (hit.desc.length() > 0) {
+                    h.append("<div class=\"cdesc\">").append(hEsc(hit.desc)).append("</div>\n");
+                }
+                if (hit.url.length() > 0) {
+                    h.append("<a class=\"curl\" href=\"").append(hEsc(hit.url))
+                     .append("\" target=\"_blank\" rel=\"noreferrer noopener\">")
+                     .append(hEsc(shortUrl(hit.url))).append("</a>\n");
+                }
+                h.append("</div></article>\n");
+            }
+            h.append("</div></section>\n");
+        }
+
+        if (rows.isEmpty()) {
+            h.append("<section><div class=\"empty\">没有命中任何账号。</div></section>\n");
+        }
+
+        if (!errs.isEmpty()) {
+            h.append("<section><h2 class=\"errh\"><i style=\"background:#f85149\"></i>")
+             .append("未完成的来源<em>").append(errs.size()).append("</em></h2>\n");
+            h.append("<div class=\"errs\">\n");
+            for (String e : errs) h.append("<div class=\"err\">").append(hEsc(e)).append("</div>\n");
+            h.append("</div></section>\n");
+        }
+
+        h.append("<footer><p>").append(hEsc(SHORT_NOTE)).append("</p>\n");
+        h.append("<p class=\"gen\">由 charlotte-android ").append(hEsc(version()))
+         .append(" 生成 · ").append(hEsc(stamp)).append("</p></footer>\n");
+        h.append("</main></body></html>\n");
+
+        FileOutputStream fo = new FileOutputStream(f);
+        try {
+            OutputStreamWriter w = new OutputStreamWriter(fo, "UTF-8");
+            w.write(h.toString());
+            w.flush();
+        } finally {
+            try { fo.close(); } catch (Throwable ignored) {}
+        }
+    }
+
+    private static final String SHORT_NOTE =
+        "本报告只包含各平台公开可见的信息，所有请求均来自导出者的本机，"
+      + "不经过任何第三方服务器。请勿将本报告用于骚扰、跟踪或侵犯他人隐私。"
+      + "结果准确性由各平台决定，不作保证。";
+
+    /** 报告样式：深色、卡片、响应式，零外部依赖。 */
+    private static final String CSS =
+        ":root{--bg:#0d1117;--sf:#161b22;--sf2:#1c2128;--bd:#30363d;"
+      + "--tx:#e6edf3;--t2:#c9d1d9;--td:#8b949e;--ac:#58a6ff;--ok:#3fb950}\n"
+      + "*{box-sizing:border-box;margin:0;padding:0}\n"
+      + "body{background:var(--bg);color:var(--tx);font:14px/1.6 -apple-system,"
+      + "BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB',"
+      + "'Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}\n"
+      + ".wrap{max-width:1080px;margin:0 auto;padding:0 16px}\n"
+      + "header{padding:28px 0 20px;border-bottom:1px solid var(--bd);"
+      + "background:linear-gradient(180deg,#151b24,#0d1117)}\n"
+      + ".brand{font-size:12px;color:var(--td);letter-spacing:.04em}\n"
+      + ".brand .v{margin-left:6px;padding:1px 6px;border:1px solid var(--bd);"
+      + "border-radius:10px;font-size:10px}\n"
+      + "h1{font-size:26px;margin:8px 0 4px;word-break:break-all}\n"
+      + ".meta{color:var(--td);font-size:12px}\n"
+      + ".stats{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}\n"
+      + ".stat{background:var(--sf);border:1px solid var(--bd);border-radius:10px;"
+      + "padding:10px 16px;min-width:88px}\n"
+      + ".stat b{display:block;font-size:20px;color:var(--ok)}\n"
+      + ".stat span{font-size:11px;color:var(--td)}\n"
+      + "main{padding:24px 0 40px}\n"
+      + "section{margin-bottom:26px}\n"
+      + "h2{font-size:13px;color:var(--t2);display:flex;align-items:center;"
+      + "gap:8px;margin-bottom:10px;font-weight:600}\n"
+      + "h2 i{width:3px;height:14px;border-radius:2px;display:inline-block}\n"
+      + "h2 em{margin-left:auto;font-style:normal;font-size:11px;color:var(--td)}\n"
+      + ".grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));"
+      + "gap:10px}\n"
+      + ".card{display:flex;gap:12px;background:var(--sf);border:1px solid var(--bd);"
+      + "border-radius:12px;padding:12px;transition:border-color .15s}\n"
+      + ".card:hover{border-color:#484f58}\n"
+      + ".ava{width:40px;height:40px;border-radius:10px;flex:0 0 40px;display:flex;"
+      + "align-items:center;justify-content:center;color:#fff;font-weight:700;"
+      + "font-size:16px}\n"
+      + ".cbody{min-width:0;flex:1}\n"
+      + ".cname{font-weight:600;font-size:14px;word-break:break-all}\n"
+      + ".cmeta{font-size:11.5px;color:var(--td);margin-top:2px;"
+      + "overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n"
+      + ".cdesc{font-size:11.5px;color:var(--td);margin-top:4px;display:-webkit-box;"
+      + "-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n"
+      + ".curl{display:block;font-size:11px;color:var(--ac);margin-top:5px;"
+      + "text-decoration:none;overflow:hidden;text-overflow:ellipsis;"
+      + "white-space:nowrap}\n"
+      + ".curl:hover{text-decoration:underline}\n"
+      + ".empty{padding:40px;text-align:center;color:var(--td);background:var(--sf);"
+      + "border:1px dashed var(--bd);border-radius:12px}\n"
+      + ".errh i{background:#f85149}\n"
+      + ".errs{background:var(--sf);border:1px solid var(--bd);border-radius:12px;"
+      + "padding:10px 14px}\n"
+      + ".err{font-size:11.5px;color:#8b949e;padding:4px 0;border-bottom:1px solid "
+      + "#21262d;word-break:break-all}\n"
+      + ".err:last-child{border-bottom:0}\n"
+      + "footer{border-top:1px solid var(--bd);padding:20px 0 40px;color:#6e7681;"
+      + "font-size:11px;line-height:1.7}\n"
+      + "footer .gen{margin-top:8px;color:#484f58}\n"
+      + "@media(max-width:520px){.grid{grid-template-columns:1fr}h1{font-size:21px}"
+      + ".wrap{padding:0 12px}}\n"
+      + "@media print{body{background:#fff;color:#111}header{background:#fff}"
+      + ".card,.stat,.errs{background:#fff;border-color:#ddd}}";
+
+    /** 平台名 → 品牌色（和 App 里一致）。 */
+    private static String brandHex(String site) {
+        if (site == null) return "#57606a";
+        if (site.contains("抖音")) return "#161823";
+        if (site.contains("快手")) return "#ff4906";
+        if (site.contains("B站") || site.contains("bilibili")) return "#fb7299";
+        if (site.contains("微博")) return "#e6162d";
+        if (site.contains("豆瓣")) return "#2e963d";
+        if (site.contains("知乎")) return "#0084ff";
+        if (site.contains("TapTap")) return "#12b7f5";
+        if (site.contains("优酷")) return "#1ba5e0";
+        if (site.contains("腾讯")) return "#ff7a00";
+        if (site.contains("头条")) return "#f04142";
+        if (site.contains("网易")) return "#c20c0c";
+        if (site.contains("GitHub")) return "#57606a";
+        if (site.contains("掘金")) return "#1e80ff";
+        if (site.contains("贴吧")) return "#2a6be4";
+        if (site.contains("小黑盒")) return "#d29922";
+        if (site.contains("AcFun")) return "#fd4c5c";
+        if (site.contains("Gitee")) return "#c71d23";
+        if (site.contains("森空岛")) return "#31c27c";
+        if (site.contains("库街")) return "#66ccff";
+        int h = 0;
+        for (int i = 0; i < site.length(); i++) h = h * 31 + site.charAt(i);
+        String[] pal = {"#57606a", "#2a6be4", "#c20c0c", "#d29922", "#31c27c", "#7c6bff"};
+        return pal[Math.abs(h) % pal.length];
+    }
+
+    private static String firstChar(String s) {
+        if (s == null || s.length() == 0) return "?";
+        int cp = s.codePointAt(0);
+        return new String(Character.toChars(cp)).toUpperCase();
+    }
+
+    private static String shortUrl(String u) {
+        String s = u.replace("https://", "").replace("http://", "");
+        return s.length() > 64 ? s.substring(0, 61) + "…" : s;
+    }
+
+    /** HTML 转义。 */
+    private static String hEsc(String s) {
+        if (s == null) return "";
+        StringBuilder b = new StringBuilder(s.length() + 16);
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            switch (ch) {
+                case '<': b.append("&lt;"); break;
+                case '>': b.append("&gt;"); break;
+                case '&': b.append("&amp;"); break;
+                case '"': b.append("&quot;"); break;
+                case '\'': b.append("&#39;"); break;
+                default:
+                    if (ch < 0x20 && ch != '\n') b.append(' ');
+                    else b.append(ch);
+            }
+        }
+        return b.toString();
+    }
+
+    /**
+     * 手写 JSON——不依赖 org.json。
+     *
+     * <p>理由：导出是纯字符串拼装，用库反而在单元环境下踩 Android stub
+     * （{@code org.json.JSONObject} 在 host JVM 里是 {@code RuntimeException: Stub!}），
+     * 手写之后这个模块在任何环境都能直接跑通验证。
+     */
+    private static void writeJson(File f, String kw, List<Row> rows, List<String> errs) throws Exception {
+        StringBuilder sb = new StringBuilder();
+        sb.append("{\n");
+        sb.append("  \"app\": \"").append(esc("Charlotte")).append("\",\n");
+        sb.append("  \"version\": \"").append(esc(version())).append("\",\n");
+        sb.append("  \"username\": \"").append(esc(kw == null ? "" : kw)).append("\",\n");
+        sb.append("  \"time\": \"").append(new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.US)
+                .format(new Date())).append("\",\n");
+        sb.append("  \"count\": ").append(rows.size()).append(",\n");
+        sb.append("  \"results\": [");
+        for (int i = 0; i < rows.size(); i++) {
+            Row r = rows.get(i);
+            if (i > 0) sb.append(',');
+            sb.append("\n    {");
+            sb.append("\"platform\":\"").append(esc(r.site)).append("\",");
+            sb.append("\"name\":\"").append(esc(r.hit.name)).append("\",");
+            sb.append("\"handle\":\"").append(esc(r.hit.handle)).append("\",");
+            sb.append("\"meta\":\"").append(esc(r.hit.meta)).append("\",");
+            sb.append("\"desc\":\"").append(esc(r.hit.desc)).append("\",");
+            sb.append("\"url\":\"").append(esc(r.hit.url)).append("\"");
+            sb.append('}');
+        }
+        sb.append(rows.isEmpty() ? "],\n" : "\n  ],\n");
+        sb.append("  \"errors\": [");
+        for (int i = 0; i < errs.size(); i++) {
+            if (i > 0) sb.append(',');
+            sb.append("\n    \"").append(esc(errs.get(i))).append("\"");
+        }
+        sb.append(errs.isEmpty() ? "]\n" : "\n  ]\n");
+        sb.append("}\n");
+
+        FileOutputStream fo = new FileOutputStream(f);
+        try {
+            OutputStreamWriter w = new OutputStreamWriter(fo, "UTF-8");
+            w.write(sb.toString());
+            w.flush();
+        } finally {
+            try { fo.close(); } catch (Throwable ignored) {}
+        }
+    }
+
+    /** JSON 字符串转义。 */
+    private static String esc(String s) {
+        if (s == null) return "";
+        StringBuilder b = new StringBuilder(s.length() + 8);
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            switch (ch) {
+                case '"':  b.append("\\\""); break;
+                case '\\': b.append("\\\\"); break;
+                case '\n': b.append("\\n"); break;
+                case '\r': b.append("\\r"); break;
+                case '\t': b.append("\\t"); break;
+                default:
+                    if (ch < 0x20) b.append(String.format(Locale.US, "\\u%04x", (int) ch));
+                    else b.append(ch);
+            }
+        }
+        return b.toString();
+    }
+
+    private static String version() {
+        try { return QApp.VERSION; } catch (Throwable t) { return "2.0"; }
+    }
+
+    /** 分享/打开用。 */
+    public static Intent shareIntent(File f, String mime) {
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType(mime);
+        i.putExtra(Intent.EXTRA_STREAM, Uri.fromFile(f));
+        return i;
+    }
+}

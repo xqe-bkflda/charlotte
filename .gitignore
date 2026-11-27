@@ -1,0 +1,10 @@
+# 构建产物
+build/
+*.apk
+*.apk.idsig
+
+# 签名私钥，绝不入库
+keys/
+
+# 临时
+*.log
