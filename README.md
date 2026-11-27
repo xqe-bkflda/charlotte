@@ -80,7 +80,7 @@ CALL  // 真正去拿结果的脚本
 ```bash
 # 需要：JDK 17、Android SDK（platform 34 + build-tools）
 export ANDROID_HOME=/path/to/android-sdk
-export KS=keys/your.jks KSPASS=你的密码     # 用自己的签名
+export KS=keys/your.jks KSPASS=你的密码     # 用自己的签名，密码不写进脚本
 ./build.sh charlotte.apk
 ```
 
