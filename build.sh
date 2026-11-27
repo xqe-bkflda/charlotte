@@ -32,7 +32,7 @@ ZIPALIGN=$(pick zipalign)
 APKSIGNER_JAR=${APKSIGNER_JAR:-/usr/share/java/apksigner.jar}
 [ -f "$APKSIGNER_JAR" ] || APKSIGNER_JAR=$SDK/build-tools/lib/apksigner.jar
 KS=${KS:-keys/app.bin}
-KSPASS=${KSPASS:-android123}
+KSPASS=${KSPASS:?请先设置签名库密码，例如 export KSPASS=你的密码}
 OUT=${1:-charlotte.apk}
 
 echo "[1/6] 准备目录"
