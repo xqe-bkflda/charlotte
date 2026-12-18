@@ -11,8 +11,6 @@
 [![Version](https://img.shields.io/badge/version-3.0.2--android-58a6ff.svg)](https://github.com/xqe-bkflda/charlotte/releases/latest)
 [![Build](https://img.shields.io/badge/build-aapt2%20%2B%20javac%20%2B%20d8-orange.svg)](build.sh)
 
-[![⬇ 下载 APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-APK-3.0.2--android-58a6ff?style=for-the-badge)](https://github.com/xqe-bkflda/charlotte/releases/latest/download/charlotte-android-latest.apk)
-
 [产品主页](https://xqe-bkflda.github.io/charlotte/) ·
 [示例报告](https://xqe-bkflda.github.io/charlotte/demo/report-demo.html) ·
 [English](README.en.md)
