@@ -10,7 +10,6 @@
 [![Downloads](https://img.shields.io/github/downloads/xqe-bkflda/charlotte/total?style=flat-square)](https://github.com/xqe-bkflda/charlotte/releases)
 [![Version](https://img.shields.io/badge/version-3.0.2--android-58a6ff.svg)](https://github.com/xqe-bkflda/charlotte/releases/latest)
 [![Build](https://img.shields.io/badge/build-aapt2%20%2B%20javac%20%2B%20d8-orange.svg)](build.sh)
-[![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](build.sh)
 
 [![⬇ 下载 APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-APK-3.0.2--android-58a6ff?style=for-the-badge)](https://github.com/xqe-bkflda/charlotte/releases/latest/download/charlotte-android-latest.apk)
 
@@ -178,14 +177,3 @@ CI 在 `.github/workflows/release.yml`：push `main` 只构建验证，push tag�
 ## 📄 License
 
 [MIT](LICENSE)
-
----
-
-<details>
-<summary>🏷 仓库元数据（维护者：在 GitHub 仓库设置里填写，勿写进源码）</summary>
-
-- **Description**: `一个昵称扫全网 31 个平台 —— 含 sherlock 搜不了的中国平台。Android APK，全本地零依赖。`
-- **Topics**: `android` `java` `osint` `username-search` `sherlock` `social-media` `privacy` `webview` `no-gradle` `chinese-platforms` `account-lookup`
-- **Homepage**: `https://xqe-bkflda.github.io/charlotte/`
-
-</details>
