@@ -1,0 +1,60 @@
+name: 平台失效 / 新平台建议
+description: 某个平台搜不出来了，或者想加一个没收录的平台
+title: "[平台] "
+labels: ["platform"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        平台接口和页面结构随时会变，这类反馈最有价值。
+
+        ⚠️ 请不要贴具体的用户名或搜索结果内容。
+
+  - type: input
+    id: platform
+    attributes:
+      label: 平台名称
+      placeholder: "例如：虎扑"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: kind
+    attributes:
+      label: 类型
+      options:
+        - 现有平台失效（以前能搜，现在不能）
+        - 新平台建议（目前没收录）
+        - 现有平台判定不准（存在 / 不存在判错）
+    validations:
+      required: true
+
+  - type: textarea
+    id: detail
+    attributes:
+      label: 具体情况
+      description: |
+        如果是「现有平台失效」，说明一下现在的表现（比如跳登录页、返回空、报 403）。
+        如果是「新平台建议」，说明一下它的用户主页 URL 长什么样。
+      placeholder: |
+        平台主页形如 https://example.com/user/{username}
+        现在搜索会直接跳到登录页，登录后才有结果。
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: 期望
+      description: 你希望这个平台搜出来显示什么
+      placeholder: "昵称、粉丝数、主页链接"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 请确认
+      options:
+        - label: 我确认 issue 里不含任何真实账号 / 个人隐私信息
+          required: true

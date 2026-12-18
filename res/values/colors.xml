@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="charlotte_bg">#F6F3EC</color>
+    <color name="charlotte_status">#EFEBE1</color>
+    <color name="charlotte_accent">#B03A2E</color>
+    <color name="charlotte_text">#1C1A17</color>
+    <color name="charlotte_text2">#4A453D</color>
+</resources>

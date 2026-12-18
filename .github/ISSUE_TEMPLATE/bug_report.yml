@@ -1,0 +1,108 @@
+name: Bug 反馈
+description: 报告一个 Charlotte 的问题（平台失效、崩溃、结果不对等）
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        感谢反馈。填得越具体，修得越快。
+
+        ⚠️ 请不要在 issue 里贴搜索目标的用户名、导出的报告内容或任何个人信息。
+        平台账号信息不是我们的数据，也不该出现在公开 issue 里。
+
+  - type: input
+    id: version
+    attributes:
+      label: Charlotte 版本
+      description: 应用内「设置」里显示的版本号
+      placeholder: "2.1"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: android-version
+    attributes:
+      label: Android 版本
+      options:
+        - "7.x"
+        - "8.x"
+        - "9.x"
+        - "10.x"
+        - "11.x"
+        - "12.x"
+        - "13.x"
+        - "14.x"
+        - "15.x"
+        - "16.x 或更高"
+        - "其他 / 不确定"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: device
+    attributes:
+      label: 机型 / 品牌
+      options:
+        - 小米
+        - 华为 / 荣耀
+        - OPPO / 一加 / 真我
+        - vivo / iQOO
+        - 三星
+        - 苹果（iPhone 上的 Android 兼容层等）
+        - 其他安卓
+        - 不确定
+    validations:
+      required: false
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: 出了什么问题
+      description: 哪个平台、什么现象、期望是什么结果
+      placeholder: |
+        例如：抖音搜「xxx」一直显示「抓取超时」，但同一个人在 B 站能搜到。
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: 复现步骤
+      description: 从打开 App 到出问题的每一步
+      placeholder: |
+        1. 打开 App
+        2. 输入昵称，点击搜索
+        3. 进度走到「抖音」时停住不动
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: 日志 / 报错
+      description: |
+        有报错信息就贴上来（可以只贴 Charlotte 相关的部分）。
+        系统日志（logcat）里筛 Charlotte 的输出即可。
+      render: shell
+    validations:
+      required: false
+
+  - type: input
+    id: permission
+    attributes:
+      label: 是否授予了悬浮窗权限
+      description: 后台静默抓取需要它
+      placeholder: "是 / 否"
+    validations:
+      required: false
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: 请确认
+      options:
+        - label: 我确认 issue 里不含任何真实账号 / 个人隐私信息
+          required: true
+        - label: 我已升级到最新版本（Releases 页）
+          required: false
