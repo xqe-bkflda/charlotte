@@ -160,9 +160,11 @@ jobs:
         run: |
           set -euo pipefail
           if ! gh release view "$TAG" >/dev/null 2>&1; then
+            # 用最近一条 commit message 当更新日志正文，避免 --generate-notes 在无 PR 时只剩空壳
+            git log -1 --format=%B > /tmp/charlotte-release-notes.md
             gh release create "$TAG" \
               --title "Charlotte ${TAG#v}" \
-              --generate-notes \
+              --notes-file /tmp/charlotte-release-notes.md \
               "charlotte-android-${{ steps.ver.outputs.version }}.apk" \
               "charlotte-android-latest.apk"
           else
