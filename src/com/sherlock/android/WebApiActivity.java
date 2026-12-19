@@ -1,6 +1,7 @@
 package com.sherlock.android;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
@@ -106,6 +107,8 @@ public class WebApiActivity extends Activity {
     private boolean finishedNotified;
     /** 用户点了取消：之后所有回调（store/record/runDirect/JS）都不再推进。 */
     private volatile boolean cancelled;
+    /** Activity 已销毁：web 被置 null，所有延迟回调都要靠 stale() 挡住，别再碰 web。 */
+    private volatile boolean destroyed;
     private int myRun;
     private static volatile WebApiActivity CURRENT;
 
@@ -118,7 +121,7 @@ public class WebApiActivity extends Activity {
      * 需要屏蔽「收到结果后又来一次」的地方，显式写成 {@code done || stale()}。
      */
     private boolean stale() {
-        return cancelled || Progress.isCancelled()
+        return destroyed || cancelled || Progress.isCancelled()
                 || (myRun != 0 && myRun != com.sherlock.android.ui.SearchPage.currentRun());
     }
 
@@ -519,9 +522,30 @@ public class WebApiActivity extends Activity {
         return b.append('"').toString();
     }
 
+    /** WebView 还活着吗？Activity 被销毁后 web 被置 null，延迟回调必须靠这个挡住。 */
+    private boolean webAlive() {
+        return web != null && !isFinishing();
+    }
+
+    /** 本轮抓取页是否还在（悬浮窗点击据此决定带回哪个界面）。 */
+    public static boolean alive() { return CURRENT != null; }
+
+    /** 把正在跑的抓取页带回前台，不销毁它 —— 搜索在它的 1x1 WebView 里继续。 */
+    public static void bringToFront(Context ctx) {
+        if (CURRENT == null) return;
+        Intent i = new Intent(ctx, WebApiActivity.class);
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        try { ctx.startActivity(i); } catch (Throwable ignored) {}
+    }
+
     /** 反复尝试注入引导脚本，直到它自己说「可以抓了」。 */
     private void tryBoot() {
         if (done || stale() || called) return;
+        // Activity 被销毁后（点悬浮窗 CLEAR_TOP / 系统回收）web 已是 null，
+        // 但之前 postDelayed 的回调还会进来；直接 evaluateJavascript 会 NPE 崩溃。
+        if (!webAlive()) return;
         // 迟到的 BOOT 回调可能已经在处理下一个（直连）平台了，别串过去
         if (!WebExtract.has(pid)) { startNext(); return; }
         if (booted) { doCall(); return; }
@@ -784,6 +808,10 @@ public class WebApiActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        // 先置位，确保 onDestroy 之后任何 postDelayed / JS 回调都在 stale() 处止步，
+        // 不会再对已销毁的 web 调 evaluateJavascript（那个 main 线程 NPE 的根因）。
+        destroyed = true;
+        ui.removeCallbacksAndMessages(null);
         if (CURRENT == this) CURRENT = null;
         // ── 关键兜底：不管是正常结束、被系统杀、还是用户返回，
         //    都要把「本轮结束」通知出去。否则 SearchPage.running 永远是 true，
@@ -798,7 +826,6 @@ public class WebApiActivity extends Activity {
         try { com.sherlock.android.Progress.finish(); } catch (Throwable ignored) {}
         try { ProgressOverlay.hide(this); } catch (Throwable ignored) {}
 
-        ui.removeCallbacksAndMessages(null);
         if (headless != null && headless.isAttached()) {
             try {
                 if (web != null) web.removeJavascriptInterface("QuanSo");

@@ -126,51 +126,36 @@ public class SettingsPage extends ScrollView {
         return "跟随系统";
     }
 
-    /** 全网扫描开关。 */
-    private LinearLayout scanCard(Context c) {
+    /** 全网扫描：两个数据源各自独立开关。 */
+    private LinearLayout scanCard(final Context c) {
         final Context ctx = c;
         LinearLayout card = Widgets.card(c, 0);
 
-        LinearLayout row = Widgets.hbox(c);
-        row.setPadding(Ui.dp(c, 14), Ui.dp(c, 13), Ui.dp(c, 14), Ui.dp(c, 13));
-        row.setBackgroundColor(0x00000000);
-
-        LinearLayout col = Widgets.vbox(c);
-        col.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        col.addView(Ui.text(c, "全网扫描", 14f, Ui.TEXT, false));
-        final TextView sub = Ui.text(c,
-                Prefs.scanWeb(c) ? "已开启 · 额外扫 sherlock 400+ / maigret 6k+ 站点"
-                                 : "已关闭 · 只查上面的平台",
-                11.5f, Ui.TEXT_DIM, false);
-        sub.setPadding(0, Ui.dp(c, 3), 0, 0);
-        col.addView(sub);
-        row.addView(col);
-
-        final TextView toggle = Ui.text(c, Prefs.scanWeb(c) ? "开" : "关", 13f,
-                Prefs.scanWeb(c) ? Ui.OK : Ui.TEXT_DIM, true);
-        toggle.setPadding(Ui.dp(c, 12), Ui.dp(c, 5), Ui.dp(c, 12), Ui.dp(c, 5));
-        toggle.setBackground(Ui.roundStroked(Ui.SURFACE_3, Ui.BORDER_2, 3, c));
-        row.addView(toggle);
-
-        View.OnClickListener flip = new View.OnClickListener() {
+        // ── 开关 1：内置站点表（sherlock 400+ / maigret 站点表）
+        card.addView(scanRow(c, "站点表扫描", "额外扫 sherlock 400+ / maigret 站点表",
+                Prefs.scanSites(c), new View.OnClickListener() {
             public void onClick(View v) {
-                boolean nv = !Prefs.scanWeb(ctx);
-                Prefs.setScanWeb(ctx, nv);
-                toggle.setText(nv ? "开" : "关");
-                toggle.setTextColor(nv ? Ui.OK : Ui.TEXT_DIM);
-                sub.setText(nv ? "已开启 · 额外扫 sherlock 400+ / maigret 6k+ 站点"
-                               : "已关闭 · 只查上面的平台");
+                boolean nv = !Prefs.scanSites(ctx);
+                Prefs.setScanSites(ctx, nv);
+                refreshScanCard();
             }
-        };
-        row.setOnClickListener(flip);
-        toggle.setOnClickListener(flip);
-        card.addView(row);
+        }));
+
+        // ── 开关 2：主页探测（Probes 那批中文站，随进度页跑）
+        card.addView(scanRow(c, "主页探测", "额外扫知乎 / NGA / 贴吧等主页探测站",
+                Prefs.scanProbes(c), new View.OnClickListener() {
+            public void onClick(View v) {
+                boolean nv = !Prefs.scanProbes(ctx);
+                Prefs.setScanProbes(ctx, nv);
+                com.sherlock.android.Registry.reset(); // 下次搜索重建平台表
+                refreshScanCard();
+            }
+        }));
 
         // 两个引擎分开展示 + maigret 站点来源链接
         {
             LinearLayout engines = Widgets.vbox(c);
             engines.setPadding(Ui.dp(c, 14), 0, Ui.dp(c, 14), Ui.dp(c, 13));
-            engines.addView(Ui.text(c, "sherlock 站点 · 400+", 12.5f, Ui.TEXT, false));
             TextView mLine = Ui.text(c, "maigret 站点 · 6k+  ▸ 查看站点来源", 12.5f, Ui.ACCENT_2, false);
             mLine.setPadding(0, Ui.dp(c, 5), 0, 0);
             mLine.setOnClickListener(new View.OnClickListener() {
@@ -190,6 +175,41 @@ public class SettingsPage extends ScrollView {
             card.addView(engines);
         }
         return card;
+    }
+
+    /** 一个「标题 + 说明 + 开/关」的行，返回行本身，点击整行都能切。 */
+    private LinearLayout scanRow(Context c, String title, String desc,
+                                 boolean on, View.OnClickListener flip) {
+        LinearLayout row = Widgets.hbox(c);
+        row.setPadding(Ui.dp(c, 14), Ui.dp(c, 11), Ui.dp(c, 14), Ui.dp(c, 11));
+        row.setBackgroundColor(0x00000000);
+
+        LinearLayout col = Widgets.vbox(c);
+        col.setLayoutParams(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        col.addView(Ui.text(c, title, 14f, Ui.TEXT, false));
+        TextView sub = Ui.text(c, on ? "已开启 · " + desc : "已关闭 · " + desc,
+                11.5f, Ui.TEXT_DIM, false);
+        sub.setPadding(0, Ui.dp(c, 3), 0, 0);
+        col.addView(sub);
+        row.addView(col);
+
+        TextView toggle = Ui.text(c, on ? "开" : "关", 13f, on ? Ui.OK : Ui.TEXT_DIM, true);
+        toggle.setPadding(Ui.dp(c, 12), Ui.dp(c, 5), Ui.dp(c, 12), Ui.dp(c, 5));
+        toggle.setBackground(Ui.roundStroked(Ui.SURFACE_3, Ui.BORDER_2, 3, c));
+        row.addView(toggle);
+
+        row.setOnClickListener(flip);
+        toggle.setOnClickListener(flip);
+        return row;
+    }
+
+    /** 开关变化后重建整个设置页，让两行状态立刻刷新。 */
+    private void refreshScanCard() {
+        try {
+            if (getContext() instanceof android.app.Activity) {
+                ((android.app.Activity) getContext()).recreate();
+            }
+        } catch (Throwable ignored) {}
     }
 
     /** 后台进度悬浮窗开关（扫描时退到桌面显示的小卡片，可拖动）。 */

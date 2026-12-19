@@ -8,7 +8,7 @@
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84.svg)](https://developer.android.com/)
 [![Stars](https://img.shields.io/github/stars/xqe-bkflda/charlotte?style=social)](https://github.com/xqe-bkflda/charlotte/stargazers)
 [![Downloads](https://img.shields.io/github/downloads/xqe-bkflda/charlotte/total?style=flat-square)](https://github.com/xqe-bkflda/charlotte/releases)
-[![Version](https://img.shields.io/badge/version-3.0.2--android-58a6ff.svg)](https://github.com/xqe-bkflda/charlotte/releases/latest)
+[![Version](https://img.shields.io/badge/version-3.0.3--android-58a6ff.svg)](https://github.com/xqe-bkflda/charlotte/releases/latest)
 [![Build](https://img.shields.io/badge/build-aapt2%20%2B%20javac%20%2B%20d8-orange.svg)](build.sh)
 
 [产品主页](https://xqe-bkflda.github.io/charlotte/) ·
@@ -84,7 +84,7 @@ Charlotte 不自己算签名。**它开一个真实的 WebView，让平台页面
 **[⬇ 下载最新版 APK](https://github.com/xqe-bkflda/charlotte/releases/latest/download/charlotte-android-latest.apk)**
 
 ```
-版本 3.0.2-android（versionCode 302）
+版本 3.0.3-android（versionCode 303）
 最低 Android 7.0（API 24）
 包名 com.sherlock.android
 APK 约 130 KB

@@ -115,14 +115,22 @@ public final class ProgressOverlay {
                             if (moved) {
                                 try { Prefs.setOverlayPos(app, lp.x, lp.y); } catch (Throwable ignored) {}
                             } else {
-                                try {
-                                    Intent i = new Intent(app, MainActivity.class);
-                                    i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
-                                            | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
-                                            | Intent.FLAG_ACTIVITY_SINGLE_TOP
-                                            | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-                                    app.startActivity(i);
-                                } catch (Throwable ignored) {}
+                                // 关键：点击悬浮窗只是把界面带回前台，绝不销毁正在跑的抓取页。
+                                // 旧写法用 CLEAR_TOP 拉 MainActivity，会把 WebApiActivity 所在
+                                // 的 task 清掉 → onDestroy 把 web 置 null → 延迟回调 tryBoot()
+                                // 对着 null 调 evaluateJavascript，就是那个 main 线程 NPE 崩溃，
+                                // 表现成「卡在 8/30，一点悬浮窗就崩溃重启」。
+                                if (com.sherlock.android.WebApiActivity.alive()) {
+                                    com.sherlock.android.WebApiActivity.bringToFront(app);
+                                } else {
+                                    try {
+                                        Intent i = new Intent(app, MainActivity.class);
+                                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK
+                                                | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                                                | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                                        app.startActivity(i);
+                                    } catch (Throwable ignored) {}
+                                }
                                 hide(app);
                             }
                             return true;

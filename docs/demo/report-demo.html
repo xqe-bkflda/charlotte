@@ -1,712 +1,327 @@
 <!doctype html>
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>男娘 · charlotte-android</title>
+<title>xqe-bkflda · Sherlock</title>
 <style>
-:root{--bg:#0d1117;--sf:#161b22;--sf2:#1c2128;--bd:#30363d;--tx:#e6edf3;--t2:#c9d1d9;--td:#8b949e;--ac:#58a6ff;--ok:#3fb950}
+:root{--bg:#F6F3EC;--sf:#FCFAF5;--sf2:#F1EDE3;--bd:#DDD6C7;--tx:#1C1A17;--t2:#4A453D;--td:#7D766A;--ac:#B03A2E;--ok:#2F6B45}
 *{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--tx);font:14px/1.6 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1080px;margin:0 auto;padding:0 16px}
-header{padding:28px 0 20px;border-bottom:1px solid var(--bd);background:linear-gradient(180deg,#151b24,#0d1117)}
-.brand{font-size:12px;color:var(--td);letter-spacing:.04em}
-.brand .v{margin-left:6px;padding:1px 6px;border:1px solid var(--bd);border-radius:10px;font-size:10px}
-h1{font-size:26px;margin:8px 0 4px;word-break:break-all}
+body{background:var(--bg);color:var(--tx);font:14px/1.65 -apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+header{padding:36px 0 22px;border-bottom:1px solid var(--bd)}
+.brand{font-size:12px;color:var(--ac);letter-spacing:.08em;font-weight:600}
+.brand .v{margin-left:8px;color:var(--td);font-weight:400}
+h1{font-family:Georgia,'Songti SC','Noto Serif CJK SC',serif;font-size:30px;font-weight:700;margin:8px 0 6px;word-break:break-all}
 .meta{color:var(--td);font-size:12px}
-.stats{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
-.stat{background:var(--sf);border:1px solid var(--bd);border-radius:10px;padding:10px 16px;min-width:88px}
-.stat b{display:block;font-size:20px;color:var(--ok)}
+.stats{display:flex;gap:0;margin-top:18px;flex-wrap:wrap;border-top:1px solid var(--bd)}
+.stat{padding:12px 24px 4px 0;min-width:96px}
+.stat b{display:block;font-size:24px;font-family:Georgia,serif;color:var(--tx);font-weight:700}
 .stat span{font-size:11px;color:var(--td)}
-main{padding:24px 0 40px}
-section{margin-bottom:26px}
-h2{font-size:13px;color:var(--t2);display:flex;align-items:center;gap:8px;margin-bottom:10px;font-weight:600}
-h2 i{width:3px;height:14px;border-radius:2px;display:inline-block}
-h2 em{margin-left:auto;font-style:normal;font-size:11px;color:var(--td)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
-.card{display:flex;gap:12px;background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:12px;transition:border-color .15s}
-.card:hover{border-color:#484f58}
-.ava{width:40px;height:40px;border-radius:10px;flex:0 0 40px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px}
+main{padding:26px 0 40px}
+section{margin-bottom:28px}
+h2{font-family:Georgia,'Songti SC',serif;font-size:17px;color:var(--tx);display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;padding-bottom:8px;border-bottom:1px solid var(--bd)}
+h2 i{width:8px;height:8px;border-radius:2px;display:inline-block;background:var(--ac)}
+h2 em{margin-left:auto;font-style:normal;font-size:11px;color:var(--td);font-family:-apple-system,sans-serif;font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:0 24px}
+.card{display:flex;gap:12px;border-bottom:1px solid var(--bd);padding:12px 0;transition:background .15s}
+.ava{width:34px;height:34px;border-radius:8px;flex:0 0 34px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px}
 .cbody{min-width:0;flex:1}
 .cname{font-weight:600;font-size:14px;word-break:break-all}
 .cmeta{font-size:11.5px;color:var(--td);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cdesc{font-size:11.5px;color:var(--td);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .curl{display:block;font-size:11px;color:var(--ac);margin-top:5px;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .curl:hover{text-decoration:underline}
-.empty{padding:40px;text-align:center;color:var(--td);background:var(--sf);border:1px dashed var(--bd);border-radius:12px}
-.errh i{background:#f85149}
-.errs{background:var(--sf);border:1px solid var(--bd);border-radius:12px;padding:10px 14px}
-.err{font-size:11.5px;color:#8b949e;padding:4px 0;border-bottom:1px solid #21262d;word-break:break-all}
+.empty{padding:40px;text-align:center;color:var(--td);border:1px dashed var(--bd);border-radius:8px}
+.errh i{background:#A32A1F}
+.errs{border-top:1px solid var(--bd)}
+.err{font-size:11.5px;color:var(--td);padding:6px 0;border-bottom:1px solid var(--bd);word-break:break-all}
 .err:last-child{border-bottom:0}
-footer{border-top:1px solid var(--bd);padding:20px 0 40px;color:#6e7681;font-size:11px;line-height:1.7}
-footer .gen{margin-top:8px;color:#484f58}
-@media(max-width:520px){.grid{grid-template-columns:1fr}h1{font-size:21px}.wrap{padding:0 12px}}
+footer{border-top:1px solid var(--bd);padding:20px 0 40px;color:var(--td);font-size:11px;line-height:1.7}
+footer .gen{margin-top:8px;color:var(--td)}
+@media(max-width:520px){.grid{grid-template-columns:1fr}h1{font-size:24px}.wrap{padding:0 14px}}
 @media print{body{background:#fff;color:#111}header{background:#fff}.card,.stat,.errs{background:#fff;border-color:#ddd}}
-footer,body{padding-bottom:0}.wrap{padding-bottom:56px}
 </style></head><body>
 <header><div class="wrap">
-<div class="brand">charlotte-android<span class="v">3.0.2-android</span></div>
-<h1>男娘</h1>
-<div class="meta">2026-11-28 02:12:39</div>
+<div class="brand">Sherlock<span class="v">3.0.2-android</span></div>
+<h1>xqe-bkflda</h1>
+<div class="meta">2026-12-18 16:56:12</div>
 <div class="stats">
-<div class="stat"><b>95</b><span>条命中</span></div>
-<div class="stat"><b>9</b><span>个平台</span></div>
-<div class="stat"><b>2</b><span>个失败</span></div>
+<div class="stat"><b>34</b><span>条命中</span></div>
+<div class="stat"><b>5</b><span>个平台</span></div>
+<div class="stat"><b>5</b><span>个失败</span></div>
 </div></div></header>
 <main class="wrap">
 <section>
-<h2><i style="background:#161823"></i>抖音<em>8</em></h2>
+<h2><i style="background:#161823"></i>抖音<em>9</em></h2>
 <div class="grid">
 <article class="card">
-<div class="ava" style="background:#161823">默</div>
+<div class="ava" style="background:#161823">X</div>
 <div class="cbody">
-<div class="cname">默昱（南梁）</div>
-<div class="cmeta">获赞 6.6万 · 粉丝 1.4万 · 22217051595</div>
-<div class="cdesc">小男娘૮₍ɵ̷﹏ɵ̷̥̥᷅₎ა，学习很不好165/90斤/10年出生的，暗区突围-启动关注的我都会尽量回关的，私信、评论、点赞我都会回复的，想要回关的评论区说哦</div>
-<a class="curl" href="https://www.douyin.com/user/MS4wLjABAAAA8FqVA4MjhqWI4vOjbg0ExHmNI6QQhbV5j-eT-Ypm-ZTrEp3FqW3qdRwVZ5yuCshE?is_from_aweme_search_engine=1" target="_blank" rel="noreferrer noopener">www.douyin.com/user/MS4wLjABAAAA8FqVA4MjhqWI4vOjbg0ExHmNI6QQh…</a>
+<div class="cname">xqe-bkflda</div>
+<div class="cmeta">获赞 438 · 粉丝 13 · 26238926623</div>
+<div class="cdesc">gayhub独立开发者gayhub: github.com/xqe-bkflda老婆@sxey</div>
+<a class="curl" href="https://www.douyin.com/user/MS4wLjABAAAAWiingrEtkKrgHCRdjyzbRc9MhAc_ouS-Rntq8anIcQes4o9KbGbnMkpwgERewuNA?is_from_aweme_search_engine=1" target="_blank" rel="noreferrer noopener">www.douyin.com/user/MS4wLjABAAAAWiingrEtkKrgHCRdjyzbRc9MhAc_o…</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#161823">剑</div>
+<div class="ava" style="background:#161823">X</div>
 <div class="cbody">
-<div class="cname">剑道万古独尊的忧郁天才</div>
-<div class="cmeta">获赞 679.7万 · 粉丝 41.5万 · minnnn233</div>
-<div class="cdesc">男娘，有对象观我旧往，同我仰春</div>
-<a class="curl" href="https://www.douyin.com/user/MS4wLjABAAAAQ1cfTHkgo1qUiWHu8PPgrtwHJEXWOuUk3VivsPI31hE?is_from_aweme_search_engine=1" target="_blank" rel="noreferrer noopener">www.douyin.com/user/MS4wLjABAAAAQ1cfTHkgo1qUiWHu8PPgrtwHJEXWO…</a>
+<div class="cname">xqe20211130</div>
+<div class="cmeta">获赞 24.9万 · 粉丝 46.6万 · 40107509064</div>
+<div class="cdesc">此用户没有填写简介</div>
+<a class="curl" href="https://www.douyin.com/user/MS4wLjABAAAAITs88DbvF6jT0YbypMwiScq294DpolWznEXC8CZKrHM?is_from_aweme_search_engine=1" target="_blank" rel="noreferrer noopener">www.douyin.com/user/MS4wLjABAAAAITs88DbvF6jT0YbypMwiScq294Dpo…</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#161823">婻</div>
+<div class="ava" style="background:#161823">阿</div>
 <div class="cbody">
-<div class="cname">婻娘</div>
-<div class="cmeta">获赞 14.1万 · 粉丝 1.2万 · xssy0221</div>
-<div class="cdesc">留个关注吧！“婻娘”不是男娘！婻是形容女子容貌美丽以及微胖的意思！小号：@婻婻 已有男朋友了哦！</div>
-<a class="curl" href="https://www.douyin.com/user/MS4wLjABAAAAbc3j5HP1Q8nbaYVRTOkwhdwPhZiUhcW7C-xde8CO0Qo?is_from_aweme_search_engine=1" target="_blank" rel="noreferrer noopener">www.douyin.com/user/MS4wLjABAAAAbc3j5HP1Q8nbaYVRTOkwhdwPhZiUh…</a>
+<div class="cname">阿磊⁴²·¹⁹⁵</div>
+<div class="cmeta">获赞 7518 · 粉丝 585 · XQEBF</div>
+<div class="cdesc">2025年首马东营马拉松3:24:162026年临朐半程马拉松1:29:212026年招远半程马拉松1:27:28</div>
+<a class="curl" href="https://www.douyin.com/user/MS4wLjABAAAALiOAK-NyXAKbF0440hrD4DBSVQ-vSa5TVahLVxWpf-775pGcmEfgUCHNW6p6ta1W?is_from_aweme_search_engine=1" target="_blank" rel="noreferrer noopener">www.douyin.com/user/MS4wLjABAAAALiOAK-NyXAKbF0440hrD4DBSVQ-vS…</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#161823">罐</div>
+<div class="ava" style="background:#161823">X</div>
 <div class="cbody">
-<div class="cname">罐装小鱼蛋</div>
-<div class="cmeta">获赞 29.8万 · 粉丝 1.7万 · 68418656470</div>
-<div class="cdesc">我是男娘 身高：161 体重：82可🈴+v：Lin_05689备注来意不扩列恋人：@向阳（三角洲行动）</div>
-<a class="curl" href="https://www.douyin.com/user/MS4wLjABAAAARMKHUID3XW3yYUmD_HSuTAKqOYlCIXBrEjFx8ffmQNM?is_from_aweme_search_engine=1" target="_blank" rel="noreferrer noopener">www.douyin.com/user/MS4wLjABAAAARMKHUID3XW3yYUmD_HSuTAKqOYlCI…</a>
+<div class="cname">XQE</div>
+<div class="cmeta">获赞 247 · 粉丝 60 · blebui</div>
+<div class="cdesc">洛杉矶见🦈🦁</div>
+<a class="curl" href="https://www.douyin.com/user/MS4wLjABAAAADfXZcjy2jyQFfcmYnlApdcN-B-mAkGgiZCg6JiljC2r3khxhxFUT8p1UU2q0-3g3?is_from_aweme_search_engine=1" target="_blank" rel="noreferrer noopener">www.douyin.com/user/MS4wLjABAAAADfXZcjy2jyQFfcmYnlApdcN-B-mAk…</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#161823">正</div>
+<div class="ava" style="background:#161823">陈</div>
 <div class="cbody">
-<div class="cname">正嘢酱</div>
-<div class="cmeta">获赞 42.9万 · 粉丝 3.3万 · 46599905064</div>
-<div class="cdesc">男娘 全网同名 大号@正嘢酱 @正嘢酱 @正嘢酱 @正嘢酱@正嘢酱 @正嘢酱</div>
-<a class="curl" href="https://www.douyin.com/user/MS4wLjABAAAAh3ycnHOp5VQWtHMXq-3ufFiWCap7E3asICT7zlhL5kgqv-VUNr0UtTp5cKun-4P-?is_from_aweme_search_engine=1" target="_blank" rel="noreferrer noopener">www.douyin.com/user/MS4wLjABAAAAh3ycnHOp5VQWtHMXq-3ufFiWCap7E…</a>
+<div class="cname">陈小𤋮</div>
+<div class="cmeta">获赞 218 · 粉丝 586 · XQEG</div>
+<div class="cdesc">快乐成长</div>
+<a class="curl" href="https://www.douyin.com/user/MS4wLjABAAAAjqXpLKlvy4i95MLXhFHRxHLZPkbSGBr0R8MwQEku6eE?is_from_aweme_search_engine=1" target="_blank" rel="noreferrer noopener">www.douyin.com/user/MS4wLjABAAAAjqXpLKlvy4i95MLXhFHRxHLZPkbSG…</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#161823">A</div>
+<div class="ava" style="background:#161823">X</div>
 <div class="cbody">
-<div class="cname">Amad🦉アマド</div>
-<div class="cmeta">获赞 11.2万 · 粉丝 1.5万 · bybyhsu</div>
-<div class="cdesc">我是男の娘Amad🦉アマド私信我的请戳管理号 @Amandaaaa嗯🦉</div>
-<a class="curl" href="https://www.douyin.com/user/MS4wLjABAAAASZzpksIYCw965DyUx4IWy1xrpHPW0unF_POS6F2-waU?is_from_aweme_search_engine=1" target="_blank" rel="noreferrer noopener">www.douyin.com/user/MS4wLjABAAAASZzpksIYCw965DyUx4IWy1xrpHPW0…</a>
+<div class="cname">xqe19950622</div>
+<div class="cmeta">获赞 3005 · 粉丝 9956 · xqe19950622</div>
+<div class="cdesc">❤️饰品行业深耕多年且热爱 无论我去到哪里老客都会一路跟随 品质高的前提下绝不割韭菜🏭自有工厂～品质有保障～价格有优势👀每天下午、晚上直播小号偶尔更新@阔太</div>
+<a class="curl" href="https://www.douyin.com/user/MS4wLjABAAAADngw812s1DnPp21mpmV4EFtoZv1OXwIUp2l9ZgkkozprigYRTAARjEdjNlhM1LQe?is_from_aweme_search_engine=1" target="_blank" rel="noreferrer noopener">www.douyin.com/user/MS4wLjABAAAADngw812s1DnPp21mpmV4EFtoZv1OX…</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#161823">小</div>
+<div class="ava" style="background:#161823">X</div>
 <div class="cbody">
-<div class="cname">小烟鸡（楠娘头子）</div>
-<div class="cmeta">获赞 22.5万 · 粉丝 2.0万 · xiaoyanji567</div>
-<div class="cdesc">深圳男娘头子，次元小镇周末常驻小精灵，扩列可+xiaoyanji567，不扩三次男商务：看上面</div>
-<a class="curl" href="https://www.douyin.com/user/MS4wLjABAAAA4JtwtbKLVs_QbLmz6LsRaade1bvxHMr7L9qvz_rZuiD8ZDd20zCsapzWn-zpDJ5k?is_from_aweme_search_engine=1" target="_blank" rel="noreferrer noopener">www.douyin.com/user/MS4wLjABAAAA4JtwtbKLVs_QbLmz6LsRaade1bvxH…</a>
+<div class="cname">Xqe</div>
+<div class="cmeta">获赞 2576 · 粉丝 263 · xiao56426</div>
+<div class="cdesc">无法定义</div>
+<a class="curl" href="https://www.douyin.com/user/MS4wLjABAAAAqdKrEgDBTsaBU90qoerCCIkKBOHmixej1zXdNM6SWdZXrvrS6tPNmCEwByhTozmk?is_from_aweme_search_engine=1" target="_blank" rel="noreferrer noopener">www.douyin.com/user/MS4wLjABAAAAqdKrEgDBTsaBU90qoerCCIkKBOHmi…</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#161823">泡</div>
+<div class="ava" style="background:#161823">W</div>
 <div class="cbody">
-<div class="cname">泡芙喵喵</div>
-<div class="cmeta">获赞 7.1万 · 粉丝 1.3万 · 45687487899</div>
-<div class="cdesc">我是小男娘， 也是一位手法专业的理疗 师@与光同栖·SPA按摩官方号 【在广州上班 】</div>
-<a class="curl" href="https://www.douyin.com/user/MS4wLjABAAAAdbteU_7BGNC9DbSNSGeP25nVSguRPrTjWpLc-NGSxI29c4AGmyT3Fk0tUHChw2b2?is_from_aweme_search_engine=1" target="_blank" rel="noreferrer noopener">www.douyin.com/user/MS4wLjABAAAAdbteU_7BGNC9DbSNSGeP25nVSguRP…</a>
+<div class="cname">WanWanbb</div>
+<div class="cmeta">获赞 7801 · 粉丝 959 · xqxefgka</div>
+<div class="cdesc">听爱轰鸣</div>
+<a class="curl" href="https://www.douyin.com/user/MS4wLjABAAAAxa0KMV4P4ogCzUFngsGcw7Rtw95sdAieuxDCdfcWOF17WoRPA8nwUxDH1EVj74jW?is_from_aweme_search_engine=1" target="_blank" rel="noreferrer noopener">www.douyin.com/user/MS4wLjABAAAAxa0KMV4P4ogCzUFngsGcw7Rtw95sd…</a>
+</div></article>
+<article class="card">
+<div class="ava" style="background:#161823">X</div>
+<div class="cbody">
+<div class="cname">xqe</div>
+<div class="cmeta">获赞 103 · 粉丝 131 · V15339103141</div>
+<div class="cdesc">此用户没有填写简介</div>
+<a class="curl" href="https://www.douyin.com/user/MS4wLjABAAAAu_-21GX4L-q0tYUPIjdBCN1xjSybpXi0LlRRIPRWlXo?is_from_aweme_search_engine=1" target="_blank" rel="noreferrer noopener">www.douyin.com/user/MS4wLjABAAAAu_-21GX4L-q0tYUPIjdBCN1xjSybp…</a>
 </div></article>
 </div></section>
 <section>
-<h2><i style="background:#fb7299"></i>bilibili<em>10</em></h2>
+<h2><i style="background:#fb7299"></i>bilibili<em>2</em></h2>
 <div class="grid">
 <article class="card">
-<div class="ava" style="background:#fb7299">男</div>
+<div class="ava" style="background:#fb7299">X</div>
 <div class="cbody">
-<div class="cname">男娘</div>
-<div class="cmeta">6 粉</div>
-<a class="curl" href="https://space.bilibili.com/3707033324882413" target="_blank" rel="noreferrer noopener">space.bilibili.com/3707033324882413</a>
+<div class="cname">xqe-bkflda</div>
+<div class="cmeta">0 粉</div>
+<a class="curl" href="https://space.bilibili.com/3747598210959465" target="_blank" rel="noreferrer noopener">space.bilibili.com/3747598210959465</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#fb7299">男</div>
+<div class="ava" style="background:#fb7299">X</div>
 <div class="cbody">
-<div class="cname">男娘青青</div>
-<div class="cmeta">12.1万 粉 · 思撩扣1油练习荒法！腾讯会议705757839  b站可帮转动态  …</div>
-<a class="curl" href="https://space.bilibili.com/3493125083367805" target="_blank" rel="noreferrer noopener">space.bilibili.com/3493125083367805</a>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#fb7299">男</div>
-<div class="cbody">
-<div class="cname">男娘小猫咪</div>
-<div class="cmeta">9.0万 粉 · 188039232    蟹蟹宝宝的关注   3135567286</div>
-<a class="curl" href="https://space.bilibili.com/1780527909" target="_blank" rel="noreferrer noopener">space.bilibili.com/1780527909</a>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#fb7299">J</div>
-<div class="cbody">
-<div class="cname">jojo的男娘工作室</div>
-<div class="cmeta">8.9万 粉 · 40岁大龄男娘再就业虚拟男娘  女装体验馆～关注后看回复哦 充电私信…</div>
-<a class="curl" href="https://space.bilibili.com/3493115644086305" target="_blank" rel="noreferrer noopener">space.bilibili.com/3493115644086305</a>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#fb7299">男</div>
-<div class="cbody">
-<div class="cname">男娘雌堕训练学院</div>
-<div class="cmeta">5.0万 粉 · 南梁改造训练学院</div>
-<a class="curl" href="https://space.bilibili.com/3546610019601247" target="_blank" rel="noreferrer noopener">space.bilibili.com/3546610019601247</a>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#fb7299">专</div>
-<div class="cbody">
-<div class="cname">专拍小男娘-橙汁</div>
-<div class="cmeta">3.3万 粉 · 新手摄影，关注我，带你欣赏广州男娘！点点关注，求一键三连～</div>
-<a class="curl" href="https://space.bilibili.com/3546765630376709" target="_blank" rel="noreferrer noopener">space.bilibili.com/3546765630376709</a>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#fb7299">男</div>
-<div class="cbody">
-<div class="cname">男娘头子酸奶老师</div>
-<div class="cmeta">2.6万 粉</div>
-<a class="curl" href="https://space.bilibili.com/3546726847744300" target="_blank" rel="noreferrer noopener">space.bilibili.com/3546726847744300</a>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#fb7299">林</div>
-<div class="cbody">
-<div class="cname">林黛玉的男娘频道</div>
-<div class="cmeta">2.6万 粉 · 只发神颜男娘你懂的！</div>
-<a class="curl" href="https://space.bilibili.com/288328180" target="_blank" rel="noreferrer noopener">space.bilibili.com/288328180</a>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#fb7299">T</div>
-<div class="cbody">
-<div class="cname">TSCD男娘跨性别影视</div>
-<div class="cmeta">2.6万 粉 · TS CD Ladyboy MV请咨询我</div>
-<a class="curl" href="https://space.bilibili.com/3546619538573687" target="_blank" rel="noreferrer noopener">space.bilibili.com/3546619538573687</a>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#fb7299">男</div>
-<div class="cbody">
-<div class="cname">男娘奈七酱</div>
-<div class="cmeta">2.4万 粉 · 端游手游培丸?</div>
-<a class="curl" href="https://space.bilibili.com/29294792" target="_blank" rel="noreferrer noopener">space.bilibili.com/29294792</a>
+<div class="cname">xqe_bkflda</div>
+<div class="cmeta">2 粉</div>
+<a class="curl" href="https://space.bilibili.com/616268178" target="_blank" rel="noreferrer noopener">space.bilibili.com/616268178</a>
 </div></article>
 </div></section>
 <section>
-<h2><i style="background:#e6162d"></i>微博<em>8</em></h2>
+<h2><i style="background:#fd4c5c"></i>AcFun<em>8</em></h2>
 <div class="grid">
 <article class="card">
-<div class="ava" style="background:#e6162d">大</div>
+<div class="ava" style="background:#fd4c5c">F</div>
 <div class="cbody">
-<div class="cname">大臀男娘黑Xsisiyyiyi</div>
-<div class="cmeta">uid 77440033 · 粉丝 34</div>
-<div class="cdesc">东北黑龙江真发大只楠梁依依，单身想找富哥老公，可以搬去跟你生活，人品要好，也喜欢…</div>
-<a class="curl" href="https://www.acfun.cn/u/77440033" target="_blank" rel="noreferrer noopener">www.acfun.cn/u/77440033</a>
+<div class="cname">Flygogogogo</div>
+<div class="cmeta">魔兽争霸</div>
+<a class="curl" href="https://www.douyu.com/255329" target="_blank" rel="noreferrer noopener">www.douyu.com/255329</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#e6162d">小</div>
+<div class="ava" style="background:#fd4c5c">大</div>
 <div class="cbody">
-<div class="cname">小男娘柚酱</div>
-<div class="cmeta">uid 75222008 · 粉丝 17</div>
-<a class="curl" href="https://www.acfun.cn/u/75222008" target="_blank" rel="noreferrer noopener">www.acfun.cn/u/75222008</a>
+<div class="cname">大琳dalin呀</div>
+<div class="cmeta">户外</div>
+<a class="curl" href="https://www.douyu.com/1965453" target="_blank" rel="noreferrer noopener">www.douyu.com/1965453</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#e6162d">南</div>
+<div class="ava" style="background:#fd4c5c">暗</div>
 <div class="cbody">
-<div class="cname">南梁不是男娘</div>
-<div class="cmeta">uid 77254942 · 粉丝 10</div>
-<a class="curl" href="https://www.acfun.cn/u/77254942" target="_blank" rel="noreferrer noopener">www.acfun.cn/u/77254942</a>
+<div class="cname">暗炎魔主DarkFlame</div>
+<div class="cmeta">英雄联盟</div>
+<a class="curl" href="https://www.douyu.com/10839149" target="_blank" rel="noreferrer noopener">www.douyu.com/10839149</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#e6162d">男</div>
+<div class="ava" style="background:#fd4c5c">I</div>
 <div class="cbody">
-<div class="cname">男娘小薰</div>
-<div class="cmeta">uid 78138025 · 粉丝 4</div>
-<a class="curl" href="https://www.acfun.cn/u/78138025" target="_blank" rel="noreferrer noopener">www.acfun.cn/u/78138025</a>
+<div class="cname">inflame丶hyz</div>
+<div class="cmeta">DOTA2</div>
+<a class="curl" href="https://www.douyu.com/419697" target="_blank" rel="noreferrer noopener">www.douyu.com/419697</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#e6162d">你</div>
+<div class="ava" style="background:#fd4c5c">小</div>
 <div class="cbody">
-<div class="cname">你才是男娘</div>
-<div class="cmeta">uid 74583306 · 粉丝 2</div>
-<a class="curl" href="https://www.acfun.cn/u/74583306" target="_blank" rel="noreferrer noopener">www.acfun.cn/u/74583306</a>
+<div class="cname">小琳达Linda</div>
+<div class="cmeta">热门游戏</div>
+<a class="curl" href="https://www.douyu.com/6188551" target="_blank" rel="noreferrer noopener">www.douyu.com/6188551</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#e6162d">正</div>
+<div class="ava" style="background:#fd4c5c">大</div>
 <div class="cbody">
-<div class="cname">正在寻找附近男娘喵</div>
-<div class="cmeta">uid 77848058</div>
-<a class="curl" href="https://www.acfun.cn/u/77848058" target="_blank" rel="noreferrer noopener">www.acfun.cn/u/77848058</a>
+<div class="cname">大姨Nidayi</div>
+<div class="cmeta">热门游戏</div>
+<a class="curl" href="https://www.douyu.com/680033" target="_blank" rel="noreferrer noopener">www.douyu.com/680033</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#e6162d">A</div>
+<div class="ava" style="background:#fd4c5c">馨</div>
 <div class="cbody">
-<div class="cname">AC娘最爱的男人</div>
-<div class="cmeta">uid 591057 · 粉丝 131</div>
-<div class="cdesc">3D AC娘唯一指定男朋友</div>
-<a class="curl" href="https://www.acfun.cn/u/591057" target="_blank" rel="noreferrer noopener">www.acfun.cn/u/591057</a>
+<div class="cname">馨儿MIRANDA</div>
+<div class="cmeta">CS2</div>
+<a class="curl" href="https://www.douyu.com/148487" target="_blank" rel="noreferrer noopener">www.douyu.com/148487</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#e6162d">A</div>
+<div class="ava" style="background:#fd4c5c">F</div>
 <div class="cbody">
-<div class="cname">AC娘的男票</div>
-<div class="cmeta">uid 1706998 · 粉丝 2</div>
-<div class="cdesc">啾啾啾啾~</div>
-<a class="curl" href="https://www.acfun.cn/u/1706998" target="_blank" rel="noreferrer noopener">www.acfun.cn/u/1706998</a>
+<div class="cname">Flancyyy</div>
+<div class="cmeta">lol云顶之弈</div>
+<a class="curl" href="https://www.douyu.com/1405051" target="_blank" rel="noreferrer noopener">www.douyu.com/1405051</a>
 </div></article>
 </div></section>
 <section>
-<h2><i style="background:#2e963d"></i>豆瓣<em>5</em></h2>
+<h2><i style="background:#1e80ff"></i>掘金<em>14</em></h2>
 <div class="grid">
 <article class="card">
-<div class="ava" style="background:#2e963d">男</div>
+<div class="ava" style="background:#1e80ff">B</div>
 <div class="cbody">
-<div class="cname">男娘能顶半边天</div>
-<div class="cmeta">14人关注</div>
-<div class="cdesc">所有的事物都让他感到着魔…… Der Himmel über mir, du Reiner! Hoher! Das ist deine Reinheit mir, daß es keinen Vernunft-Spinne und -Spinnennetz giebt: —...</div>
-<a class="curl" href="https://www.douban.com/people/223353127/" target="_blank" rel="noreferrer noopener">www.douban.com/people/223353127/</a>
+<div class="cname">bkf777</div>
+<div class="cmeta">0 关注</div>
+<a class="curl" href="https://juejin.cn/user/1190086040367420" target="_blank" rel="noreferrer noopener">juejin.cn/user/1190086040367420</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#2e963d">狐</div>
+<div class="ava" style="background:#1e80ff">L</div>
 <div class="cbody">
-<div class="cname">狐妖小男娘</div>
-<div class="cmeta">8人关注/湖南长沙</div>
-<div class="cdesc">你不爽我就爽了</div>
-<a class="curl" href="https://www.douban.com/people/LiKein1874/" target="_blank" rel="noreferrer noopener">www.douban.com/people/LiKein1874/</a>
+<div class="cname">LDa7n</div>
+<div class="cmeta">0 关注</div>
+<a class="curl" href="https://juejin.cn/user/201965868166103" target="_blank" rel="noreferrer noopener">juejin.cn/user/201965868166103</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#2e963d">男</div>
+<div class="ava" style="background:#1e80ff">L</div>
 <div class="cbody">
-<div class="cname">男娘子”</div>
-<div class="cmeta">1人关注</div>
-<a class="curl" href="https://www.douban.com/people/80750311/" target="_blank" rel="noreferrer noopener">www.douban.com/people/80750311/</a>
+<div class="cname">Ldabai</div>
+<div class="cmeta">0 关注</div>
+<a class="curl" href="https://juejin.cn/user/2344628016922302" target="_blank" rel="noreferrer noopener">juejin.cn/user/2344628016922302</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#2e963d">豆</div>
+<div class="ava" style="background:#1e80ff">L</div>
 <div class="cbody">
-<div class="cname">豆友294236924</div>
-<div class="cmeta">1人关注</div>
-<a class="curl" href="https://www.douban.com/people/294236924/" target="_blank" rel="noreferrer noopener">www.douban.com/people/294236924/</a>
+<div class="cname">ladjlda</div>
+<div class="cmeta">0 关注</div>
+<a class="curl" href="https://juejin.cn/user/3563995777992140" target="_blank" rel="noreferrer noopener">juejin.cn/user/3563995777992140</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#2e963d">男</div>
+<div class="ava" style="background:#1e80ff">L</div>
 <div class="cbody">
-<div class="cname">男娘</div>
-<div class="cmeta">0人关注</div>
-<a class="curl" href="https://www.douban.com/people/188639042/" target="_blank" rel="noreferrer noopener">www.douban.com/people/188639042/</a>
-</div></article>
-</div></section>
-<section>
-<h2><i style="background:#31c27c"></i>森空岛<em>10</em></h2>
-<div class="grid">
-<article class="card">
-<div class="ava" style="background:#31c27c">男</div>
-<div class="cbody">
-<div class="cname">男娘</div>
-<div class="cmeta">0粉丝</div>
+<div class="cname">ldaqiangl</div>
+<div class="cmeta">0 关注</div>
+<a class="curl" href="https://juejin.cn/user/1626932938543736" target="_blank" rel="noreferrer noopener">juejin.cn/user/1626932938543736</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#31c27c">男</div>
+<div class="ava" style="background:#1e80ff">L</div>
 <div class="cbody">
-<div class="cname">男娘子</div>
-<div class="cmeta">0粉丝</div>
+<div class="cname">LDA111222</div>
+<div class="cmeta">0 关注</div>
+<a class="curl" href="https://juejin.cn/user/673316132356728" target="_blank" rel="noreferrer noopener">juejin.cn/user/673316132356728</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#31c27c">男</div>
+<div class="ava" style="background:#1e80ff">9</div>
 <div class="cbody">
-<div class="cname">男娘厨</div>
-<div class="cmeta">0粉丝</div>
+<div class="cname">9uutl5ciqzuhlpycfzg0lda46</div>
+<div class="cmeta">0 关注</div>
+<a class="curl" href="https://juejin.cn/user/1257497029778376" target="_blank" rel="noreferrer noopener">juejin.cn/user/1257497029778376</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#31c27c">小</div>
+<div class="ava" style="background:#1e80ff">5</div>
 <div class="cbody">
-<div class="cname">小男娘</div>
-<div class="cmeta">1粉丝</div>
+<div class="cname">5z8ci7s3ggd21hnkq3bkf5loz</div>
+<div class="cmeta">0 关注</div>
+<a class="curl" href="https://juejin.cn/user/1767670426370445" target="_blank" rel="noreferrer noopener">juejin.cn/user/1767670426370445</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#31c27c">我</div>
+<div class="ava" style="background:#1e80ff">X</div>
 <div class="cbody">
-<div class="cname">我是男娘</div>
-<div class="cmeta">0粉丝</div>
+<div class="cname">xqe💕 (@江户川鹅子)</div>
+<div class="cdesc">柳叶桨溅桃花浪……汀州里鹤眺远方</div>
+<a class="curl" href="https://tieba.baidu.com/home/main?un=%E6%B1%9F%E6%88%B7%E5%B7%9D%E9%B9%85%E5%AD%90&amp;id=tb.1.f8772989.TE4UGCfwiqTCiifKoCHeMA" target="_blank" rel="noreferrer noopener">tieba.baidu.com/home/main?un=%E6%B1%9F%E6%88%B7%E5%B7%9D%E9%B…</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#31c27c">男</div>
+<div class="ava" style="background:#1e80ff">X</div>
 <div class="cbody">
-<div class="cname">男娘克星</div>
-<div class="cmeta">0粉丝</div>
+<div class="cname">XQE岁月</div>
+<a class="curl" href="https://tieba.baidu.com/home/main?un=XQE%E5%B2%81%E6%9C%88&amp;id=tb.1.32c5ced7.HBCKWM6KcKIvJtZOFSuFDA" target="_blank" rel="noreferrer noopener">tieba.baidu.com/home/main?un=XQE%E5%B2%81%E6%9C%88&amp;id=tb.1.32…</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#31c27c">小</div>
+<div class="ava" style="background:#1e80ff">熊</div>
 <div class="cbody">
-<div class="cname">小男娘1</div>
-<div class="cmeta">0粉丝</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#31c27c">男</div>
-<div class="cbody">
-<div class="cname">男娘筱柒</div>
-<div class="cmeta">0粉丝</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#31c27c">可</div>
-<div class="cbody">
-<div class="cname">可爱男娘</div>
-<div class="cmeta">0粉丝</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#31c27c">白</div>
-<div class="cbody">
-<div class="cname">白丝男娘</div>
-<div class="cmeta">0粉丝</div>
-</div></article>
-</div></section>
-<section>
-<h2><i style="background:#66ccff"></i>库街区<em>20</em></h2>
-<div class="grid">
-<article class="card">
-<div class="ava" style="background:#66ccff">男</div>
-<div class="cbody">
-<div class="cname">男娘</div>
-<div class="cdesc">兄弟你好香</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#66ccff">男</div>
-<div class="cbody">
-<div class="cname">男娘O</div>
-<div class="cdesc">ㅤ</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#66ccff">小</div>
-<div class="cbody">
-<div class="cname">小男娘</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#66ccff">性</div>
-<div class="cbody">
-<div class="cname">性感男娘</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#66ccff">我</div>
-<div class="cbody">
-<div class="cname">我爱男娘</div>
-<div class="cdesc">男娘的结局是被潮</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#66ccff">喜</div>
-<div class="cbody">
-<div class="cname">喜欢男娘</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#66ccff">小</div>
-<div class="cbody">
-<div class="cname">小小男娘</div>
-<div class="cdesc">啾啾</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#66ccff">男</div>
-<div class="cbody">
-<div class="cname">男娘随机</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#66ccff">库</div>
-<div class="cbody">
-<div class="cname">库洛男娘</div>
-<div class="cdesc">哈哈哈</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#66ccff">不</div>
-<div class="cbody">
-<div class="cname">不是男娘</div>
-<div class="cdesc">鸣潮往复，文明不屈</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#66ccff">一</div>
-<div class="cbody">
-<div class="cname">一只男娘捏</div>
-<div class="cdesc">Orz</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#66ccff">你</div>
-<div class="cbody">
-<div class="cname">你才是男娘</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#66ccff">极</div>
-<div class="cbody">
-<div class="cname">极品小男娘</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#66ccff">小</div>
-<div class="cbody">
-<div class="cname">小男娘雨墨</div>
-<div class="cdesc">我是个男娘</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#66ccff">超</div>
-<div class="cbody">
-<div class="cname">超级小男娘</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#66ccff">马</div>
-<div class="cbody">
-<div class="cname">马乐是男娘</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#66ccff">雨</div>
-<div class="cbody">
-<div class="cname">雨糖小男娘</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#66ccff">小</div>
-<div class="cbody">
-<div class="cname">小男娘丹瑾</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#66ccff">折</div>
-<div class="cbody">
-<div class="cname">折枝小男娘</div>
-<div class="cdesc">此情可待成追憶，只是當時已惘然</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#66ccff">无</div>
-<div class="cbody">
-<div class="cname">无迪小男娘</div>
-</div></article>
-</div></section>
-<section>
-<h2><i style="background:#1ba5e0"></i>优酷<em>8</em></h2>
-<div class="grid">
-<article class="card">
-<div class="ava" style="background:#1ba5e0">那</div>
-<div class="cbody">
-<div class="cname">那男孩很娘</div>
-<div class="cmeta">123赞 · 1粉丝</div>
-<a class="curl" href="http://www.youku.com/ku/profile/index/?uid=UNDUxNDkzNjMzMg==" target="_blank" rel="noreferrer noopener">www.youku.com/ku/profile/index/?uid=UNDUxNDkzNjMzMg==</a>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#1ba5e0">孩</div>
-<div class="cbody">
-<div class="cname">孩儿他娘的男人</div>
-<div class="cmeta">4赞 · 22粉丝</div>
-<a class="curl" href="http://www.youku.com/ku/profile/index/?uid=UMTc0Njc5ODM4OA==" target="_blank" rel="noreferrer noopener">www.youku.com/ku/profile/index/?uid=UMTc0Njc5ODM4OA==</a>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#1ba5e0">坏</div>
-<div class="cbody">
-<div class="cname">坏坏的小男娘</div>
-<div class="cmeta">3赞 · 2粉丝</div>
-<a class="curl" href="http://www.youku.com/ku/profile/index/?uid=UNzE5MTQ3ODQ1Ng==" target="_blank" rel="noreferrer noopener">www.youku.com/ku/profile/index/?uid=UNzE5MTQ3ODQ1Ng==</a>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#1ba5e0">不</div>
-<div class="cbody">
-<div class="cname">不靠男人的娘们才叫女人</div>
-<div class="cmeta">5赞 · 0粉丝</div>
-<a class="curl" href="http://www.youku.com/ku/profile/index/?uid=UMTMyODU0MTgwMA==" target="_blank" rel="noreferrer noopener">www.youku.com/ku/profile/index/?uid=UMTMyODU0MTgwMA==</a>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#1ba5e0">我</div>
-<div class="cbody">
-<div class="cname">我娘的儿子是男神</div>
-<div class="cmeta">1赞 · 0粉丝</div>
-<a class="curl" href="http://www.youku.com/ku/profile/index/?uid=UMTMwMzMxNDIxMg==" target="_blank" rel="noreferrer noopener">www.youku.com/ku/profile/index/?uid=UMTMwMzMxNDIxMg==</a>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#1ba5e0">做</div>
-<div class="cbody">
-<div class="cname">做气质男人泡品味娘们25</div>
-<div class="cmeta">1赞 · 0粉丝</div>
-<a class="curl" href="http://www.youku.com/ku/profile/index/?uid=UMzY3Mjg0ODc3Mg==" target="_blank" rel="noreferrer noopener">www.youku.com/ku/profile/index/?uid=UMzY3Mjg0ODc3Mg==</a>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#1ba5e0">香</div>
-<div class="cbody">
-<div class="cname">香菜不是男娘</div>
-<div class="cmeta">0赞 · 0粉丝</div>
-<a class="curl" href="http://www.youku.com/ku/profile/index/?uid=UMzgzNTg2ODQ5Mg==" target="_blank" rel="noreferrer noopener">www.youku.com/ku/profile/index/?uid=UMzgzNTg2ODQ5Mg==</a>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#1ba5e0">做</div>
-<div class="cbody">
-<div class="cname">做气质男人泡品味娘们</div>
-<div class="cmeta">0赞 · 0粉丝</div>
-<a class="curl" href="http://www.youku.com/ku/profile/index/?uid=UNTYxMzQwNjEy" target="_blank" rel="noreferrer noopener">www.youku.com/ku/profile/index/?uid=UNTYxMzQwNjEy</a>
-</div></article>
-</div></section>
-<section>
-<h2><i style="background:#1e80ff"></i>掘金<em>6</em></h2>
-<div class="grid">
-<article class="card">
-<div class="ava" style="background:#1e80ff">男</div>
-<div class="cbody">
-<div class="cname">男娘</div>
-<div class="cdesc">没有人天生脾气好，要不是你很重要。</div>
-<a class="curl" href="https://tieba.baidu.com/home/main?un=%E7%94%B7%E5%A8%98&amp;id=tb.1.d40ec65e.ruuXKuEFeXFi9hZO2LoZFA" target="_blank" rel="noreferrer noopener">tieba.baidu.com/home/main?un=%E7%94%B7%E5%A8%98&amp;id=tb.1.d40ec…</a>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#1e80ff">男</div>
-<div class="cbody">
-<div class="cname">男娘smile</div>
-<div class="cdesc">cdm找主人</div>
-<a class="curl" href="https://tieba.baidu.com/home/main?un=%E7%94%B7%E5%A8%98smile&amp;id=tb.1.ab8243c9.CEvaJaracqmPdr_5p-6LDg" target="_blank" rel="noreferrer noopener">tieba.baidu.com/home/main?un=%E7%94%B7%E5%A8%98smile&amp;id=tb.1.…</a>
+<div class="cname">熊企鹅XQE</div>
+<a class="curl" href="https://tieba.baidu.com/home/main?un=%E7%86%8A%E4%BC%81%E9%B9%85XQE&amp;id=tb.1.a35e939a.yQo1C0p948A5HjMRnxtLjA" target="_blank" rel="noreferrer noopener">tieba.baidu.com/home/main?un=%E7%86%8A%E4%BC%81%E9%B9%85XQE&amp;i…</a>
 </div></article>
 <article class="card">
 <div class="ava" style="background:#1e80ff">贴</div>
 <div class="cbody">
-<div class="cname">贴吧用户_JaG5R4X (@撅男娘当男娘)</div>
-<a class="curl" href="https://tieba.baidu.com/home/main?un=%E6%92%85%E7%94%B7%E5%A8%98%E5%BD%93%E7%94%B7%E5%A8%98&amp;id=tb.1.4d8c1258.qtmnSJqJqQFpFsSzm33nMA" target="_blank" rel="noreferrer noopener">tieba.baidu.com/home/main?un=%E6%92%85%E7%94%B7%E5%A8%98%E5%B…</a>
+<div class="cname">贴吧用户_aQPPPX2 (@XQE诺)</div>
+<a class="curl" href="https://tieba.baidu.com/home/main?un=XQE%E8%AF%BA&amp;id=tb.1.9a2fb57f.BWe0RkgEzApAS15LkEckTQ" target="_blank" rel="noreferrer noopener">tieba.baidu.com/home/main?un=XQE%E8%AF%BA&amp;id=tb.1.9a2fb57f.BW…</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#1e80ff">男</div>
+<div class="ava" style="background:#1e80ff">X</div>
 <div class="cbody">
-<div class="cname">男娘146</div>
-<a class="curl" href="https://tieba.baidu.com/home/main?un=%E7%94%B7%E5%A8%98146&amp;id=tb.1.b18562c9.Mz3x_woRQNqOD16wmhYYgA" target="_blank" rel="noreferrer noopener">tieba.baidu.com/home/main?un=%E7%94%B7%E5%A8%98146&amp;id=tb.1.b1…</a>
+<div class="cname">xqe向启文</div>
+<a class="curl" href="https://tieba.baidu.com/home/main?un=xqe%E5%90%91%E5%90%AF%E6%96%87&amp;id=tb.1.23f7eef0.TApZxM2QuS1JEqhUVqM5Bw" target="_blank" rel="noreferrer noopener">tieba.baidu.com/home/main?un=xqe%E5%90%91%E5%90%AF%E6%96%87&amp;i…</a>
 </div></article>
 <article class="card">
-<div class="ava" style="background:#1e80ff">贴</div>
+<div class="ava" style="background:#1e80ff">X</div>
 <div class="cbody">
-<div class="cname">贴吧用户_JbQK2Ga689 (@男娘7891)</div>
-<a class="curl" href="https://tieba.baidu.com/home/main?un=%E7%94%B7%E5%A8%987891&amp;id=tb.1.defd490e.xTGHUUKgDtn6YVMpQHK9vw" target="_blank" rel="noreferrer noopener">tieba.baidu.com/home/main?un=%E7%94%B7%E5%A8%987891&amp;id=tb.1.d…</a>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#1e80ff">贴</div>
-<div class="cbody">
-<div class="cname">贴吧用户_J1KDW1S127 (@臭男娘)</div>
-<a class="curl" href="https://tieba.baidu.com/home/main?un=%E8%87%AD%E7%94%B7%E5%A8%98&amp;id=tb.1.25e33dcc.wxb8o38pbWhZt8_YLgrR_w" target="_blank" rel="noreferrer noopener">tieba.baidu.com/home/main?un=%E8%87%AD%E7%94%B7%E5%A8%98&amp;id=t…</a>
+<div class="cname">xqe🌝 (@1厉害呢1)</div>
+<a class="curl" href="https://tieba.baidu.com/home/main?un=1%E5%8E%89%E5%AE%B3%E5%91%A21&amp;id=tb.1.a74c8e52.ezRk0agsbNLMV6Hb8B_Ruw" target="_blank" rel="noreferrer noopener">tieba.baidu.com/home/main?un=1%E5%8E%89%E5%AE%B3%E5%91%A21&amp;id…</a>
 </div></article>
 </div></section>
 <section>
-<h2><i style="background:#d29922"></i>小黑盒<em>20</em></h2>
+<h2><i style="background:#57606a"></i>LOFTER<em>1</em></h2>
 <div class="grid">
 <article class="card">
-<div class="ava" style="background:#d29922">人</div>
+<div class="ava" style="background:#57606a">X</div>
 <div class="cbody">
-<div class="cname">人生就是为了男娘</div>
-<div class="cmeta">粉丝494</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#d29922">你</div>
-<div class="cbody">
-<div class="cname">你好呀小男娘</div>
-<div class="cmeta">粉丝406</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#d29922">励</div>
-<div class="cbody">
-<div class="cname">励志当小男娘</div>
-<div class="cmeta">粉丝254</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#d29922">我</div>
-<div class="cbody">
-<div class="cname">我爱小男娘</div>
-<div class="cmeta">粉丝236·内容1</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#d29922">我</div>
-<div class="cbody">
-<div class="cname">我才不是男娘</div>
-<div class="cmeta">粉丝9</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#d29922">男</div>
-<div class="cbody">
-<div class="cname">男娘_</div>
-<div class="cmeta">粉丝9·内容2</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#d29922">小</div>
-<div class="cbody">
-<div class="cname">小男娘收集器</div>
-<div class="cmeta">粉丝96</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#d29922">我</div>
-<div class="cbody">
-<div class="cname">我不喜欢男娘</div>
-<div class="cmeta">粉丝116</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#d29922">小</div>
-<div class="cbody">
-<div class="cname">小男娘晖</div>
-<div class="cmeta">粉丝90</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#d29922">我</div>
-<div class="cbody">
-<div class="cname">我是不是小男娘</div>
-<div class="cmeta">粉丝5</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#d29922">男</div>
-<div class="cbody">
-<div class="cname">男娘之友</div>
-<div class="cmeta">粉丝67</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#d29922">男</div>
-<div class="cbody">
-<div class="cname">男娘</div>
-<div class="cmeta">粉丝4</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#d29922">小</div>
-<div class="cbody">
-<div class="cname">小男娘重度依赖</div>
-<div class="cmeta">粉丝485</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#d29922">明</div>
-<div class="cbody">
-<div class="cname">明是小男娘</div>
-<div class="cmeta">粉丝45</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#d29922">我</div>
-<div class="cbody">
-<div class="cname">我不是男娘呀</div>
-<div class="cmeta">粉丝3</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#d29922">我</div>
-<div class="cbody">
-<div class="cname">我才不喜欢小男娘</div>
-<div class="cmeta">粉丝27·内容5</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#d29922">巴</div>
-<div class="cbody">
-<div class="cname">巴比伦大男娘</div>
-<div class="cmeta">粉丝34</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#d29922">我</div>
-<div class="cbody">
-<div class="cname">我们男娘的脚都是香的</div>
-<div class="cmeta">粉丝1608·内容6</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#d29922">不</div>
-<div class="cbody">
-<div class="cname">不是小男娘</div>
-<div class="cmeta">粉丝2</div>
-</div></article>
-<article class="card">
-<div class="ava" style="background:#d29922">过</div>
-<div class="cbody">
-<div class="cname">过膝袜男娘</div>
-<div class="cmeta">粉丝20</div>
+<div class="cname">xqe-bkflda</div>
+<div class="cdesc">4 followers · 22 repos · 👁️👄👁️</div>
+<a class="curl" href="https://github.com/xqe-bkflda" target="_blank" rel="noreferrer noopener">github.com/xqe-bkflda</a>
 </div></article>
 </div></section>
-<section><h2 class="errh"><i style="background:#f85149"></i>未完成的来源<em>2</em></h2>
+<section><h2 class="errh"><i style="background:#f85149"></i>未完成的来源<em>5</em></h2>
 <div class="errs">
-<div class="err">TapTap: 接口没有返回（可能被风控或需要登录）</div>
-<div class="err">腾讯视频: 页面没就绪（可能被风控或需要登录）</div>
+<div class="err">豆瓣: empty · results=0 blocked=0</div>
+<div class="err">森空岛: empty · lines=54</div>
+<div class="err">库街区: empty · lines=39</div>
+<div class="err">TapTap: empty · links=0 failed=0</div>
+<div class="err">优酷: empty · cards=0 userTabSelected=0</div>
 </div></section>
 <footer><p>本报告只包含各平台公开可见的信息，所有请求均来自导出者的本机，不经过任何第三方服务器。请勿将本报告用于骚扰、跟踪或侵犯他人隐私。结果准确性由各平台决定，不作保证。</p>
-<p class="gen">由 charlotte-android 3.0.2-android 生成 · 2026-11-28 02:12:39</p></footer>
-</main><div style="position:fixed;left:0;right:0;bottom:0;padding:10px 16px;background:#161b22ee;border-top:1px solid #30363d;font:12px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;color:#8b949e;text-align:center;backdrop-filter:blur(8px)">这是 Charlotte 导出的一份示例报告 · <a href="../../" style="color:#58a6ff;text-decoration:none">返回项目主页</a></div>
+<p class="gen">由 Sherlock 3.0.2-android 生成 · 2026-12-18 16:56:12</p></footer>
+</main>
+<div style="position:fixed;left:0;right:0;bottom:0;padding:10px 16px;background:#FCFAF5f2;border-top:1px solid #DDD6C7;font:12px/1.5 -apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;color:#7D766A;text-align:center;backdrop-filter:blur(8px)">这是 Charlotte 导出的一份示例报告 · <a href="../../" style="color:#B03A2E;text-decoration:none">返回项目主页</a></div>
 </body></html>

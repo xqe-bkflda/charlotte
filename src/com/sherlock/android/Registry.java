@@ -46,6 +46,13 @@ public final class Registry {
 
     private Registry() {}
 
+    /** 设置里改了「主页探测」开关后调用，下次搜索重建注册表。 */
+    public static synchronized void reset() {
+        all = null;
+        byId = new LinkedHashMap<String, Platform>();
+        failed.clear();
+    }
+
     public static synchronized List<Platform> all() {
         if (all != null) return all;
         List<Platform> l = new ArrayList<Platform>();
@@ -96,9 +103,11 @@ public final class Registry {
             }
         } catch (Throwable ignored) {}
 
-        // sherlock 式主页探测（无需登录、无需签名）
-        for (final Probes.Rule pr : Probes.all()) {
-            add(l, new Make() { public Platform make() { return new ProbePlatform(pr); } });
+        // 主页探测（Probes 那批中文站）——设置里可单独关掉
+        if (Prefs.scanProbes(Ctx.app())) {
+            for (final Probes.Rule pr : Probes.all()) {
+                add(l, new Make() { public Platform make() { return new ProbePlatform(pr); } });
+            }
         }
 
         all = l;

@@ -12,6 +12,10 @@ public final class Prefs {
 
     private static final String FILE = "charlotte_prefs";
     private static final String K_SCAN_WEB = "scan_web";
+    /** 全网扫描·内置站点表（sherlock 400+，assets/sites.json.gz）单独开关。 */
+    private static final String K_SCAN_SITES = "scan_sites";
+    /** 全网扫描·主页探测（Probes 那批中文站）单独开关。 */
+    private static final String K_SCAN_PROBES = "scan_probes";
     private static final String K_SCAN_THREADS = "scan_threads";
     /** 旧版本写过 github_token，这里只用于清理，不再读写。 */
     private static final String K_OLD_TOKEN = "github_token";
@@ -27,13 +31,47 @@ public final class Prefs {
         return c.getApplicationContext().getSharedPreferences(FILE, Context.MODE_PRIVATE);
     }
 
-    /** 全网扫描（maigret 站点表）默认开。 */
+    /**
+     * 全网扫描总开关 = 两个子开关任一开。
+     * 保留这个方法是为了让旧调用点（endRun 里的判断）不用改。
+     */
     public static boolean scanWeb(Context c) {
-        try { return sp(c).getBoolean(K_SCAN_WEB, true); } catch (Throwable t) { return true; }
+        return scanSites(c) || scanProbes(c);
     }
 
+    /** 兼容旧版：设置总开关时同时写两个子开关。 */
     public static void setScanWeb(Context c, boolean v) {
-        try { sp(c).edit().putBoolean(K_SCAN_WEB, v).apply(); } catch (Throwable ignored) {}
+        try {
+            sp(c).edit().putBoolean(K_SCAN_WEB, v)
+                 .putBoolean(K_SCAN_SITES, v).putBoolean(K_SCAN_PROBES, v).apply();
+        } catch (Throwable ignored) {}
+    }
+
+    /**
+     * 站点表扫描（assets/sites.json.gz，sherlock 400+）。
+     * 新键没写过时沿用旧的 scan_web，老用户关掉的状态不会丢。
+     */
+    public static boolean scanSites(Context c) {
+        try {
+            if (sp(c).contains(K_SCAN_SITES)) return sp(c).getBoolean(K_SCAN_SITES, true);
+            return sp(c).getBoolean(K_SCAN_WEB, true);
+        } catch (Throwable t) { return true; }
+    }
+
+    public static void setScanSites(Context c, boolean v) {
+        try { sp(c).edit().putBoolean(K_SCAN_SITES, v).apply(); } catch (Throwable ignored) {}
+    }
+
+    /** 主页探测（Probes 那批中文站，随进度页跑）。默认沿用旧的 scan_web。 */
+    public static boolean scanProbes(Context c) {
+        try {
+            if (sp(c).contains(K_SCAN_PROBES)) return sp(c).getBoolean(K_SCAN_PROBES, true);
+            return sp(c).getBoolean(K_SCAN_WEB, true);
+        } catch (Throwable t) { return true; }
+    }
+
+    public static void setScanProbes(Context c, boolean v) {
+        try { sp(c).edit().putBoolean(K_SCAN_PROBES, v).apply(); } catch (Throwable ignored) {}
     }
 
     /** 全网扫描并发数，默认 24。 */

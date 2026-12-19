@@ -628,6 +628,8 @@ public class SearchPage extends ScrollView {
     private void scanWeb() {
         final String q = currentKw;
         if (q == null || q.length() == 0) return;
+        // 站点表扫描单独关掉时，整段跳过（主页探测的开关在 Registry 里生效）
+        if (!Prefs.scanSites(getContext())) return;
         try {
             MaigretEngine.load(getContext());
         } catch (Throwable t) {
