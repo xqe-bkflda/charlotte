@@ -20,8 +20,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * maigret 式全网扫描。
  *
- * <p>数据来自 maigret 的 <code>resources/data.json</code>（11676 站点），
- * 筛出可自动验证的 3348 条打进 <code>assets/sites.json.gz</code>（96KB）。
+ * <p>数据来自 sherlock 的 <code>data.json</code>，筛出 478 条打进
+ * <code>assets/sites.json.gz</code>（11.8KB）。
  * 每条规则 <code>{n,u,um,p,a,t,g}</code>：名字 / URL 模板 / 主站 / 命中串 / 缺席串 / 只看状态码 / 标签。
  *
  * <p>判定逻辑与 maigret 一致：
@@ -32,7 +32,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  *   <li>两串都没命中 → 不报告（避免假阳性）</li>
  * </ul>
  *
- * <p>只回调命中的，未命中只在收尾统计 —— 3348 个站点不会刷满屏幕。
+ * <p>只回调命中的，未命中只在收尾统计 —— 478 个站点不会刷满屏幕。
  */
 public final class MaigretEngine {
 

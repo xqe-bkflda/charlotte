@@ -8,11 +8,11 @@
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84.svg)](https://developer.android.com/)
 [![Stars](https://img.shields.io/github/stars/xqe-bkflda/charlotte?style=social)](https://github.com/xqe-bkflda/charlotte/stargazers)
 [![Downloads](https://img.shields.io/github/downloads/xqe-bkflda/charlotte/total?style=flat-square)](https://github.com/xqe-bkflda/charlotte/releases)
-[![Version](https://img.shields.io/badge/version-3.0.3--android-58a6ff.svg)](https://github.com/xqe-bkflda/charlotte/releases/latest)
+[![Version](https://img.shields.io/badge/version-3.0.4--android-58a6ff.svg)](https://github.com/xqe-bkflda/charlotte/releases/latest)
 [![Build](https://img.shields.io/badge/build-aapt2%20%2B%20javac%20%2B%20d8-orange.svg)](build.sh)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](build.sh)
 
-[![⬇ Download APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-APK-3.0.3--android-58a6ff?style=for-the-badge)](https://github.com/xqe-bkflda/charlotte/releases/latest/download/charlotte-android-latest.apk)
+[![⬇ Download APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-APK-3.0.4--android-58a6ff?style=for-the-badge)](https://github.com/xqe-bkflda/charlotte/releases/latest/download/charlotte-android-latest.apk)
 
 [Product page](https://xqe-bkflda.github.io/charlotte/) ·
 [Sample report](https://xqe-bkflda.github.io/charlotte/demo/report-demo.html) ·
@@ -32,7 +32,7 @@ Charlotte doesn't compute the signatures. **It opens a real WebView, lets the pl
 |---|---|---|
 | Needs Python / pip / terminal | Yes | No — install the APK and tap |
 | Chinese platforms (Douyin, Weibo, Douban, TapTap…) | Static requests all fail | Real WebView — results come back |
-| Global sites | 400+ static GETs | 478 sherlock sites (inherited) |
+| Global sites | static GETs | 478 sherlock sites (inherited) |
 | Data upload | Up to how you use it | **Fully local** — nothing uploaded or logged |
 | Build | Python | No Gradle: aapt + javac + d8 + apksigner |
 | Dependencies | Several pip packages | Zero third-party dependencies |
@@ -42,7 +42,7 @@ Charlotte doesn't compute the signatures. **It opens a real WebView, lets the pl
 ## 🔍 Features
 
 - **Search 31 platforms at once** — 22 direct APIs + 9 real WebView scrapes, all identities on one screen
-- **Web-wide scan** — sherlock sites 400+ / maigret sites 6k+, [maigret source](https://github.com/soxoj/maigret); scanning more sites uses more data, most sites produce false positives, and most are unreachable from mainland China
+- **Web-wide scan** — 478 built-in sherlock sites, [sherlock source](https://github.com/sherlock-project/sherlock); scanning more sites uses more data, most sites produce false positives, and most are unreachable from mainland China
 - **Signature-gated platforms work** — Douyin / Weibo / Heybox / TapTap / Youku / Tencent Video / Kuro and more, signed by the platform's own JS
 - **Permission on tap** — tapping search prompts you to grant the overlay permission and jumps to settings; the search resumes automatically once granted. A 1×1-pixel, `alpha=0.01` overlay hosts the WebView so scraping continues in the background
 - **Custom sites** — add a name + URL template (`{username}` placeholder) in settings and they join the scan instantly
@@ -87,7 +87,7 @@ Grab the APK from [Releases](https://github.com/xqe-bkflda/charlotte/releases):
 **[⬇ Download latest APK](https://github.com/xqe-bkflda/charlotte/releases/latest/download/charlotte-android-latest.apk)**
 
 ```
-Version 3.0.3-android (versionCode 303)
+Version 3.0.4-android (versionCode 304)
 Minimum Android 7.0 (API 24)
 Package com.sherlock.android
 APK is about 130 KB
@@ -115,7 +115,7 @@ charlotte/
 │   ├── WebExtract.java        # WebView scraping: BOOT/CALL scripts, real anchors
 │   ├── Probes.java            # sherlock-style homepage probe rules
 │   ├── Export.java            # export: HTML / TXT / JSON
-│   ├── MaigretEngine.java     # maigret 6k+ site scanning
+│   ├── MaigretEngine.java     # sherlock 478 site scanning
 │   ├── CustomSites.java       # user-defined sources
 │   └── platform/*.java        # per-platform implementations
 ├── assets/sites.json.gz       # global sites (converted from sherlock data.json)

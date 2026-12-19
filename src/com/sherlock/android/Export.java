@@ -188,11 +188,14 @@ public final class Export {
         String stamp = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(new Date());
 
         // 按平台分组（保持首次出现顺序）
+        // 采集端 p.label 曾与实际命中错位（斗鱼数据显示成 AcFun、百度贴吧数据显示成掘金）。
+        // 这里一律以命中链接的域名为准重新归类，域名认不出来才回退到采集时的 r.site。
         java.util.LinkedHashMap<String, List<Row>> groups =
                 new java.util.LinkedHashMap<String, List<Row>>();
         for (Row r : rows) {
-            List<Row> l = groups.get(r.site);
-            if (l == null) { l = new ArrayList<Row>(); groups.put(r.site, l); }
+            String site = siteFromUrl(r.hit == null ? null : r.hit.url, r.site);
+            List<Row> l = groups.get(site);
+            if (l == null) { l = new ArrayList<Row>(); groups.put(site, l); }
             l.add(r);
         }
 
@@ -348,6 +351,47 @@ public final class Export {
       + "@media print{body{background:#fff;color:#111}header{background:#fff}"
       + ".card,.stat,.errs{background:#fff;border-color:#ddd}}";
 
+    /**
+     * 按命中链接的域名推断真实平台名。
+     *
+     * <p>采集阶段各平台并发回填，早期版本出现过 p.label 与命中数据错位：
+     * 斗鱼的链接被记到 AcFun 组、百度贴吧的链接被记到掘金组、GitHub 的链接被记到 LOFTER 组。
+     * 导出时以 URL 为准重新归类，链接认不出来才退回采集时的名字。
+     */
+    private static String siteFromUrl(String url, String fallback) {
+        if (url == null || url.length() == 0) return fallback;
+        String s = url.toLowerCase(java.util.Locale.US);
+        // 顺序有讲究：先匹配更具体的二级域名，再匹配通用域名。
+        if (s.contains("douyin.com")) return "抖音";
+        if (s.contains("bilibili.com") || s.contains("b23.tv")) return "bilibili";
+        if (s.contains("douyu.com")) return "斗鱼";
+        if (s.contains("acfun.cn") || s.contains("acfun.com")) return "AcFun";
+        if (s.contains("kuaishou.com") || s.contains("chenzhongtech.com")) return "快手";
+        if (s.contains("xiaohongshu.com") || s.contains("xhslink.com")) return "小红书";
+        if (s.contains("weibo.com") || s.contains("weibo.cn")) return "微博";
+        if (s.contains("douban.com")) return "豆瓣";
+        if (s.contains("zhihu.com")) return "知乎";
+        if (s.contains("tieba.baidu.com") || s.contains("tieba.com")) return "百度贴吧";
+        if (s.contains("baidu.com")) return "百度";
+        if (s.contains("juejin.cn")) return "掘金";
+        if (s.contains("github.com")) return "GitHub";
+        if (s.contains("gitee.com")) return "Gitee";
+        if (s.contains("taptap.cn") || s.contains("taptap.io")) return "TapTap";
+        if (s.contains("youku.com")) return "优酷";
+        if (s.contains("iqiyi.com")) return "爱奇艺";
+        if (s.contains("163.com")) return "网易云音乐";
+        if (s.contains("qq.com")) return "腾讯";
+        if (s.contains("toutiao.com")) return "今日头条";
+        if (s.contains("lofter.com")) return "LOFTER";
+        if (s.contains("heybox.com")) return "小黑盒";
+        if (s.contains("skland.com")) return "森空岛";
+        if (s.contains("kurogames.com") || s.contains("库街区")) return "库街区";
+        if (s.contains("miyoushe.com") || s.contains("mihoyo.com")) return "米游社";
+        if (s.contains("kugou.com")) return "酷狗音乐";
+        if (s.contains("migu.cn") || s.contains("migu.com")) return "咪咕音乐";
+        return fallback;
+    }
+
     /** 平台名 → 品牌色（和 App 里一致）。 */
     private static String brandHex(String site) {
         if (site == null) return "#57606a";
@@ -367,6 +411,12 @@ public final class Export {
         if (site.contains("贴吧")) return "#2a6be4";
         if (site.contains("小黑盒")) return "#d29922";
         if (site.contains("AcFun")) return "#fd4c5c";
+        if (site.contains("斗鱼")) return "#ff5d23";
+        if (site.contains("小红书")) return "#ff2442";
+        if (site.contains("爱奇艺")) return "#00be06";
+        if (site.contains("百度贴吧")) return "#2a6be4";
+        if (site.contains("百度")) return "#2932e1";
+        if (site.contains("LOFTER")) return "#03a9f4";
         if (site.contains("Gitee")) return "#c71d23";
         if (site.contains("森空岛")) return "#31c27c";
         if (site.contains("库街")) return "#66ccff";
