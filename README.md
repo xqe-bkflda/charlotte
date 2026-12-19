@@ -2,13 +2,15 @@
 
 # Charlotte · 夏洛特
 
-**输入一个昵称，扫全网 31 个平台 —— 包括 sherlock 搜不了的中国平台。**
+**输入一个昵称，一次查 31 个平台 + 全网 2000+ 站点 —— 包括 sherlock 搜不了的中国平台。**
+
+> 全本地运行，不上传、不记录。签名平台照样查：让平台自己的 JS 算签名，我们只读结果。
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84.svg)](https://developer.android.com/)
 [![Stars](https://img.shields.io/github/stars/xqe-bkflda/charlotte?style=social)](https://github.com/xqe-bkflda/charlotte/stargazers)
 [![Downloads](https://img.shields.io/github/downloads/xqe-bkflda/charlotte/total?style=flat-square)](https://github.com/xqe-bkflda/charlotte/releases)
-[![Version](https://img.shields.io/badge/version-3.0.5--android-58a6ff.svg)](https://github.com/xqe-bkflda/charlotte/releases/latest)
+[![Version](https://img.shields.io/badge/version-3.0.6--android-58a6ff.svg)](https://github.com/xqe-bkflda/charlotte/releases/latest)
 [![Build](https://img.shields.io/badge/build-aapt2%20%2B%20javac%20%2B%20d8-orange.svg)](build.sh)
 
 [产品主页](https://xqe-bkflda.github.io/charlotte/) ·
@@ -29,7 +31,7 @@ Charlotte 不自己算签名。**它开一个真实的 WebView，让平台页面
 |---|---|---|
 | 需要 Python / pip / 命令行 | 要 | 不要，装 APK 就行 |
 | 中国平台（抖音、微博、豆瓣、TapTap…） | 静态请求全部失败 | 走真实 WebView，能出结果 |
-| 全球站点 | 静态 GET | sherlock 400+ / maigret 6000+ 两张站点表（可各自开关） |
+| 全球站点 | 静态 GET | sherlock 400+ / maigret 6000+ 两张站点表，可各自开关 |
 | 数据上传 | 取决于用法 | **全本地**，不上传、不记录 |
 | 构建 | Python | 无 Gradle，aapt + javac + d8 + apksigner |
 | 依赖 | pip 若干 | 零第三方依赖 |
@@ -39,7 +41,11 @@ Charlotte 不自己算签名。**它开一个真实的 WebView，让平台页面
 ## 🔍 核心功能
 
 - **一次搜 31 个平台** —— 22 个直连 API + 9 个真实 WebView 抓取，散落的身份聚到一屏
-- **全网扫描** —— sherlock 400+ / maigret 6000+ 两张站点表，可各自开关；[sherlock 来源](https://github.com/sherlock-project/sherlock) · [maigret 来源](https://github.com/soxoj/maigret)；扫更多站点会消耗更多流量，大部分网站会误报，大部分网站国内无法访问
+- **全网扫描** —— 两张站点表独立开关：
+  - **Sherlock（400+）** —— [来源](https://github.com/sherlock-project/sherlock)，内置约 478 站
+  - **Maigret（6000+）** —— [来源](https://github.com/soxoj/maigret)，从源站 6k+ 里筛出 1437 个能用用户名自动验证的站点
+
+  站点越多越耗流量；多数海外站国内无法访问，判定是启发式的，误报率高，结果仅供参考。
 - **签名平台照样搜** —— 抖音 / 微博 / 小黑盒 / TapTap / 优酷 / 腾讯视频 / 库街区等，让平台 JS 自己算签名
 - **点搜索即授权** —— 点搜索就提示授予悬浮窗权限并跳到设置，授权回来自动开始搜索；1×1 像素 `alpha=0.01` 悬浮窗承载 WebView，退到后台也能继续跑
 - **自定义站点** —— 设置里填名字 + URL 模板（`{username}` 占位），即刻加入扫描
@@ -66,7 +72,7 @@ Charlotte 不自己算签名。**它开一个真实的 WebView，让平台页面
 
 ## 🧩 支持平台
 
-内置平台按分组如下（`Registry.java` 为准，会随版本增减）；标记 **W** 为 WebView 抓取，其余为直连。此外还有 sherlock 400+ / maigret 6000+ 全球站点与任意自定义源。
+内置平台按分组如下（`Registry.java` 为准，会随版本增减）；标记 **W** 为 WebView 抓取，其余为直连。此外还有 sherlock 400+ / maigret 6000+ 两张全球站点表（各自独立开关）与任意自定义源。
 
 | 分组 | 平台 |
 |---|---|
@@ -84,7 +90,7 @@ Charlotte 不自己算签名。**它开一个真实的 WebView，让平台页面
 **[⬇ 下载最新版 APK](https://github.com/xqe-bkflda/charlotte/releases/latest/download/charlotte-android-latest.apk)**
 
 ```
-版本 3.0.5-android（versionCode 305）
+版本 3.0.6-android（versionCode 306）
 最低 Android 7.0（API 24）
 包名 com.sherlock.android
 APK 约 130 KB
@@ -112,10 +118,11 @@ charlotte/
 │   ├── WebExtract.java        # WebView 抓取：BOOT/CALL 脚本、等真实锚点
 │   ├── Probes.java            # sherlock 式主页探测规则
 │   ├── Export.java            # 导出：HTML / TXT / JSON
-│   ├── MaigretEngine.java     # sherlock / maigret 双站点表扫描
+│   ├── MaigretEngine.java     # sherlock / maigret 双站点表并发扫描
 │   ├── CustomSites.java       # 用户自定义站点
 │   └── platform/*.java        # 各平台实现（直连 / 网页抓取）
-├── assets/sites.json.gz       # 全球站点数据（由 sherlock data.json 转换）
+├── assets/sites.json.gz       # sherlock 站点表（由 sherlock data.json 转换）
+├── assets/sites-maigret.json.gz  # maigret 站点表（由 maigret data.json 转换）
 ├── DISCLAIMER.md              # 免责声明
 ├── res/                       # 界面资源
 └── build.sh                   # aapt2 → javac → d8 → zipalign → apksigner
@@ -155,7 +162,7 @@ CI 在 `.github/workflows/release.yml`：push `main` 只构建验证，push tag�
 - **报 Bug / 提需求** —— 用 [Issue 模板](https://github.com/xqe-bkflda/charlotte/issues/new/choose)，平台失效请附平台名与复现昵称（可用测试账号）。
 - **新平台配方** —— 在 `src/com/sherlock/android/platform/` 加实现，并注册到 `Registry.java`；网页抓取参考 `WebExtract.java` 的三段式与现有平台。逆向过程写进 `docs/FINDINGS.md`。
 - **文档 / 翻译** —— 改 README（中英同步）或 `docs/index.html` 落地页。
-- **全球站点数据** —— 更新 `assets/sites.json.gz`（由 sherlock `data.json` 转换）。
+- **全球站点数据** —— 更新 `assets/sites.json.gz`（sherlock）或 `assets/sites-maigret.json.gz`（maigret），均由各自 `data.json` 转换。
 
 流程：fork → 开分支改 → 本地 `./build.sh` 能出包 → 提 PR。CI 会在 PR 的 push 上跑构建检查。提交前保持中英 README 同步；`src/` 下的改动请单独说明。
 
@@ -163,7 +170,7 @@ CI 在 `.github/workflows/release.yml`：push `main` 只构建验证，push tag�
 
 本工具只检索各平台**公开可见**的账号信息，不获取任何非公开数据，不上传、不收集搜索记录，所有请求都来自你的本机。请仅用于查询**自己的账号**、**已获明确授权的对象**或法律允许的正当用途；严禁用于骚扰、跟踪、人肉或侵犯他人隐私，后果由使用者自行承担。
 
-检索结果由各平台返回，不保证准确性；平台接口与页面结构随时变化，部分来源失效属正常现象。全网扫描基于用户名启发式判断，误报率高，且大量海外站点国内无法访问。本项目与所检索平台无隶属或合作关系，名称与商标归各自所有者。
+检索结果由各平台返回，不保证准确性；平台接口与页面结构随时变化，部分来源失效属正常现象。全网扫描基于用户名启发式判断，误报率高，且大量海外站点国内无法访问；sherlock 与 maigret 两张表可在设置里各自开关。本项目与所检索平台无隶属或合作关系，名称与商标归各自所有者。
 
 **完整条款见 [DISCLAIMER.md](DISCLAIMER.md)。**
 

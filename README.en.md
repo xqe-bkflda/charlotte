@@ -2,17 +2,19 @@
 
 # Charlotte
 
-**One nickname. 31 platforms at once — including the Chinese ones sherlock can't reach.**
+**One nickname. 31 platforms plus 2,000+ sites worldwide — including the Chinese ones sherlock can't reach.**
+
+> Runs fully on device — nothing uploaded or logged. Signature-gated platforms work too: the platform's own JS signs the request, we just read the result.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84.svg)](https://developer.android.com/)
 [![Stars](https://img.shields.io/github/stars/xqe-bkflda/charlotte?style=social)](https://github.com/xqe-bkflda/charlotte/stargazers)
 [![Downloads](https://img.shields.io/github/downloads/xqe-bkflda/charlotte/total?style=flat-square)](https://github.com/xqe-bkflda/charlotte/releases)
-[![Version](https://img.shields.io/badge/version-3.0.5--android-58a6ff.svg)](https://github.com/xqe-bkflda/charlotte/releases/latest)
+[![Version](https://img.shields.io/badge/version-3.0.6--android-58a6ff.svg)](https://github.com/xqe-bkflda/charlotte/releases/latest)
 [![Build](https://img.shields.io/badge/build-aapt2%20%2B%20javac%20%2B%20d8-orange.svg)](build.sh)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen.svg)](build.sh)
 
-[![⬇ Download APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-APK-3.0.5--android-58a6ff?style=for-the-badge)](https://github.com/xqe-bkflda/charlotte/releases/latest/download/charlotte-android-latest.apk)
+[![⬇ Download APK](https://img.shields.io/badge/%E4%B8%8B%E8%BD%BD-APK-3.0.6--android-58a6ff?style=for-the-badge)](https://github.com/xqe-bkflda/charlotte/releases/latest/download/charlotte-android-latest.apk)
 
 [Product page](https://xqe-bkflda.github.io/charlotte/) ·
 [Sample report](https://xqe-bkflda.github.io/charlotte/demo/report-demo.html) ·
@@ -42,7 +44,11 @@ Charlotte doesn't compute the signatures. **It opens a real WebView, lets the pl
 ## 🔍 Features
 
 - **Search 31 platforms at once** — 22 direct APIs + 9 real WebView scrapes, all identities on one screen
-- **Web-wide scan** — sherlock 400+ / maigret 6000+ site tables, each switchable; [sherlock source](https://github.com/sherlock-project/sherlock) · [maigret source](https://github.com/soxoj/maigret); scanning more sites uses more data, most sites produce false positives, and most are unreachable from mainland China
+- **Web-wide scan** — two independently switchable site tables:
+  - **Sherlock (400+)** — [source](https://github.com/sherlock-project/sherlock), ~478 sites built in
+  - **Maigret (6000+)** — [source](https://github.com/soxoj/maigret), 1,437 sites filtered from 6k+ that can be auto-verified by username
+
+  More sites mean more data; most overseas sites are unreachable from mainland China, and heuristic matching yields false positives. Results are for reference only.
 - **Signature-gated platforms work** — Douyin / Weibo / Heybox / TapTap / Youku / Tencent Video / Kuro and more, signed by the platform's own JS
 - **Permission on tap** — tapping search prompts you to grant the overlay permission and jumps to settings; the search resumes automatically once granted. A 1×1-pixel, `alpha=0.01` overlay hosts the WebView so scraping continues in the background
 - **Custom sites** — add a name + URL template (`{username}` placeholder) in settings and they join the scan instantly
@@ -69,7 +75,7 @@ Charlotte doesn't compute the signatures. **It opens a real WebView, lets the pl
 
 ## 🧩 Supported platforms
 
-Built-in platforms by group (`Registry.java` is authoritative; the list evolves). **W** marks WebView scraping; the rest are direct API. Plus sherlock 400+ / maigret 6000+ global sites and any custom sources.
+Built-in platforms by group (`Registry.java` is authoritative; the list evolves). **W** marks WebView scraping; the rest are direct API. Plus two independently switchable global site tables (sherlock 400+ / maigret 6000+) and any custom sources.
 
 | Group | Platforms |
 |---|---|
@@ -87,7 +93,7 @@ Grab the APK from [Releases](https://github.com/xqe-bkflda/charlotte/releases):
 **[⬇ Download latest APK](https://github.com/xqe-bkflda/charlotte/releases/latest/download/charlotte-android-latest.apk)**
 
 ```
-Version 3.0.5-android (versionCode 305)
+Version 3.0.6-android (versionCode 306)
 Minimum Android 7.0 (API 24)
 Package com.sherlock.android
 APK is about 130 KB
@@ -115,7 +121,7 @@ charlotte/
 │   ├── WebExtract.java        # WebView scraping: BOOT/CALL scripts, real anchors
 │   ├── Probes.java            # sherlock-style homepage probe rules
 │   ├── Export.java            # export: HTML / TXT / JSON
-│   ├── MaigretEngine.java     # sherlock / maigret dual site-table scanning
+│   ├── MaigretEngine.java     # sherlock / maigret concurrent dual-table scanning
 │   ├── CustomSites.java       # user-defined sources
 │   └── platform/*.java        # per-platform implementations
 ├── assets/sites.json.gz       # global sites (converted from sherlock data.json)
