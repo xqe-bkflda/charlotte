@@ -12,8 +12,12 @@ public final class Prefs {
 
     private static final String FILE = "charlotte_prefs";
     private static final String K_SCAN_WEB = "scan_web";
-    /** 全网扫描·内置站点表（sherlock 400+，assets/sites.json.gz）单独开关。 */
+    /** 全网扫描·旧「站点表扫描」开关（现在拆成 sherlock / maigret 两个）。 */
     private static final String K_SCAN_SITES = "scan_sites";
+    /** 全网扫描·sherlock 站点表（400+，assets/sites.json.gz）。 */
+    private static final String K_SCAN_SHERLOCK = "scan_sherlock";
+    /** 全网扫描·maigret 站点表（6000+，assets/sites-maigret.json.gz）。 */
+    private static final String K_SCAN_MAIGRET = "scan_maigret";
     /** 全网扫描·主页探测（Probes 那批中文站）单独开关。 */
     private static final String K_SCAN_PROBES = "scan_probes";
     private static final String K_SCAN_THREADS = "scan_threads";
@@ -36,30 +40,55 @@ public final class Prefs {
      * 保留这个方法是为了让旧调用点（endRun 里的判断）不用改。
      */
     public static boolean scanWeb(Context c) {
-        return scanSites(c) || scanProbes(c);
+        return scanSherlock(c) || scanMaigret(c) || scanProbes(c);
     }
 
     /** 兼容旧版：设置总开关时同时写两个子开关。 */
     public static void setScanWeb(Context c, boolean v) {
         try {
             sp(c).edit().putBoolean(K_SCAN_WEB, v)
-                 .putBoolean(K_SCAN_SITES, v).putBoolean(K_SCAN_PROBES, v).apply();
+                 .putBoolean(K_SCAN_SHERLOCK, v).putBoolean(K_SCAN_MAIGRET, v)
+                 .putBoolean(K_SCAN_PROBES, v).apply();
         } catch (Throwable ignored) {}
     }
 
     /**
-     * 站点表扫描（assets/sites.json.gz，sherlock 400+）。
-     * 新键没写过时沿用旧的 scan_web，老用户关掉的状态不会丢。
+     * 站点表扫描总 compat：sherlock 或 maigret 任一开。
+     * 新键没写过时沿用旧的 scan_sites / scan_web，老用户关掉的状态不会丢。
      */
     public static boolean scanSites(Context c) {
+        return scanSherlock(c) || scanMaigret(c);
+    }
+
+    public static void setScanSites(Context c, boolean v) {
+        setScanSherlock(c, v);
+        setScanMaigret(c, v);
+    }
+
+    /** sherlock 站点表（400+）。新键没写过时沿用 scan_sites / scan_web。 */
+    public static boolean scanSherlock(Context c) {
         try {
+            if (sp(c).contains(K_SCAN_SHERLOCK)) return sp(c).getBoolean(K_SCAN_SHERLOCK, true);
             if (sp(c).contains(K_SCAN_SITES)) return sp(c).getBoolean(K_SCAN_SITES, true);
             return sp(c).getBoolean(K_SCAN_WEB, true);
         } catch (Throwable t) { return true; }
     }
 
-    public static void setScanSites(Context c, boolean v) {
-        try { sp(c).edit().putBoolean(K_SCAN_SITES, v).apply(); } catch (Throwable ignored) {}
+    public static void setScanSherlock(Context c, boolean v) {
+        try { sp(c).edit().putBoolean(K_SCAN_SHERLOCK, v).apply(); } catch (Throwable ignored) {}
+    }
+
+    /** maigret 站点表（6000+）。新键没写过时沿用 scan_sites / scan_web。 */
+    public static boolean scanMaigret(Context c) {
+        try {
+            if (sp(c).contains(K_SCAN_MAIGRET)) return sp(c).getBoolean(K_SCAN_MAIGRET, true);
+            if (sp(c).contains(K_SCAN_SITES)) return sp(c).getBoolean(K_SCAN_SITES, true);
+            return sp(c).getBoolean(K_SCAN_WEB, true);
+        } catch (Throwable t) { return true; }
+    }
+
+    public static void setScanMaigret(Context c, boolean v) {
+        try { sp(c).edit().putBoolean(K_SCAN_MAIGRET, v).apply(); } catch (Throwable ignored) {}
     }
 
     /** 主页探测（Probes 那批中文站，随进度页跑）。默认沿用旧的 scan_web。 */

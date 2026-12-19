@@ -126,37 +126,45 @@ public class SettingsPage extends ScrollView {
         return "跟随系统";
     }
 
-    /** 全网扫描：两个数据源各自独立开关。 */
+    /** 全网扫描：sherlock / maigret 两张站点表 + 主页探测，各自独立开关。 */
     private LinearLayout scanCard(final Context c) {
         final Context ctx = c;
         LinearLayout card = Widgets.card(c, 0);
 
-        // ── 开关 1：内置站点表（sherlock 400+ / maigret 站点表）
-        card.addView(scanRow(c, "站点表扫描", "额外扫 sherlock 400+ / maigret 站点表",
-                Prefs.scanSites(c), new View.OnClickListener() {
+        // ── 开关 1：sherlock 站点表（400+）
+        card.addView(scanRow(c, "Sherlock", "额外扫 400+ 个 sherlock 站点",
+                Prefs.scanSherlock(c), new View.OnClickListener() {
             public void onClick(View v) {
-                boolean nv = !Prefs.scanSites(ctx);
-                Prefs.setScanSites(ctx, nv);
+                Prefs.setScanSherlock(ctx, !Prefs.scanSherlock(ctx));
                 refreshScanCard();
             }
         }));
 
-        // ── 开关 2：主页探测（Probes 那批中文站，随进度页跑）
+        // ── 开关 2：maigret 站点表（6000+）
+        card.addView(scanRow(c, "Maigret", "额外扫 6000+ 个 maigret 站点",
+                Prefs.scanMaigret(c), new View.OnClickListener() {
+            public void onClick(View v) {
+                Prefs.setScanMaigret(ctx, !Prefs.scanMaigret(ctx));
+                refreshScanCard();
+            }
+        }));
+
+        // ── 开关 3：主页探测（Probes 那批中文站，随进度页跑）
         card.addView(scanRow(c, "主页探测", "额外扫知乎 / NGA / 贴吧等主页探测站",
                 Prefs.scanProbes(c), new View.OnClickListener() {
             public void onClick(View v) {
-                boolean nv = !Prefs.scanProbes(ctx);
-                Prefs.setScanProbes(ctx, nv);
+                Prefs.setScanProbes(ctx, !Prefs.scanProbes(ctx));
                 com.sherlock.android.Registry.reset(); // 下次搜索重建平台表
                 refreshScanCard();
             }
         }));
 
-        // 两个引擎分开展示 + maigret 站点来源链接
+        // 两个站点表来源链接 + 说明
         {
             LinearLayout engines = Widgets.vbox(c);
             engines.setPadding(Ui.dp(c, 14), 0, Ui.dp(c, 14), Ui.dp(c, 13));
-            TextView mLine = Ui.text(c, "maigret 站点 · 6k+  ▸ 查看站点来源", 12.5f, Ui.ACCENT_2, false);
+            TextView mLine = Ui.text(c, "站点来源：sherlock 400+ · maigret 6k+  ▸ 查看",
+                    12f, Ui.ACCENT_2, false);
             mLine.setPadding(0, Ui.dp(c, 5), 0, 0);
             mLine.setOnClickListener(new View.OnClickListener() {
                 public void onClick(View v) {

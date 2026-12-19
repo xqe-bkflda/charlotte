@@ -121,7 +121,7 @@ public final class Progress {
         fire();
     }
 
-    /** 全局扫描（maigret 那 478 个站点）补充的命中数。 */
+    /** 全局扫描（sherlock / maigret 站点表）补充的命中数。 */
     public static synchronized void addHits(int n) {
         if (n <= 0) return;
         hits += n;

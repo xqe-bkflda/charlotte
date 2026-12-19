@@ -625,25 +625,54 @@ public class SearchPage extends ScrollView {
         }
     }
 
+    /** 全网扫描：sherlock / maigret 两张站点表各扫各的，开关互相独立。 */
     private void scanWeb() {
         final String q = currentKw;
         if (q == null || q.length() == 0) return;
-        // 站点表扫描单独关掉时，整段跳过（主页探测的开关在 Registry 里生效）
-        if (!Prefs.scanSites(getContext())) return;
-        try {
-            MaigretEngine.load(getContext());
-        } catch (Throwable t) {
-            return;
+        final android.content.Context ctx = getContext();
+        boolean doSherlock = Prefs.scanSherlock(ctx);
+        boolean doMaigret = Prefs.scanMaigret(ctx);
+        // 两张表都关掉就整段跳过（主页探测的开关在 Registry 里生效）
+        if (!doSherlock && !doMaigret) return;
+        if (doSherlock) {
+            try { MaigretEngine.load(ctx, MaigretEngine.SHERLOCK); } catch (Throwable ignored) {}
         }
-        final TextView prog = Ui.text(c(), "全球扫描 · " + MaigretEngine.size()
+        if (doMaigret) {
+            try { MaigretEngine.load(ctx, MaigretEngine.MAIGRET); } catch (Throwable ignored) {}
+        }
+        final int nSherlock = doSherlock ? MaigretEngine.size(MaigretEngine.SHERLOCK) : 0;
+        final int nMaigret = doMaigret ? MaigretEngine.size(MaigretEngine.MAIGRET) : 0;
+        final int totalAll = nSherlock + nMaigret;
+        final TextView prog = Ui.text(c(), "全球扫描 · " + totalAll
                 + " 个站点排队中", 12.5f, Ui.TEXT_DIM, false);
         prog.setPadding(0, Ui.dp(c(), 12), 0, 0);
         list.addView(prog);
+        // 两张表各自一个 listener，各自带 done/found 的累加基准，进度才不会互相覆盖。
+        final int[] doneSum = { 0 };
+        final int[] foundSum = { 0 };
+        final int[] tablesLeft = { (nSherlock > 0 ? 1 : 0) + (nMaigret > 0 ? 1 : 0) };
 
-        MaigretEngine.scan(q, Prefs.scanThreads(getContext()), 150000L, new MaigretEngine.Listener() {
+        MaigretEngine.Listener lSherlock = webListener(prog, 0, doneSum, foundSum, tablesLeft);
+        MaigretEngine.Listener lMaigret = webListener(prog, nSherlock, doneSum, foundSum, tablesLeft);
+        if (nSherlock > 0) {
+            MaigretEngine.scan(q, Prefs.scanThreads(ctx), 150000L, MaigretEngine.SHERLOCK, lSherlock);
+        }
+        if (nMaigret > 0) {
+            MaigretEngine.scan(q, Prefs.scanThreads(ctx), 150000L, MaigretEngine.MAIGRET, lMaigret);
+        }
+    }
+
+    /** 给一张站点表造一个 listener：baseDone 是它前面已排队的站点数。 */
+    private MaigretEngine.Listener webListener(final TextView prog, final int baseDone,
+                                                final int[] doneSum, final int[] foundSum,
+                                                final int[] tablesLeft) {
+        return new MaigretEngine.Listener() {
             public void onProgress(final int done, final int total, final int found) {
-                prog.setText("全球扫描 · " + done + "/" + total + " · " + found + " 处命中");
-                prog.setTextColor(found > 0 ? Ui.OK : Ui.TEXT_DIM);
+                int shownDone = doneSum[0] + done;
+                int shownFound = foundSum[0] + found;
+                prog.setText("全球扫描 · " + shownDone + "/" + (baseDone + total)
+                        + " · " + shownFound + " 处命中");
+                prog.setTextColor(shownFound > 0 ? Ui.OK : Ui.TEXT_DIM);
             }
             public void onHit(MaigretEngine.Site site, final String url) {
                 LinearLayout card = HitCard.found(getContext(), site.name, hitOf(site.name, url),
@@ -656,10 +685,15 @@ public class SearchPage extends ScrollView {
                 foundCount++;
             }
             public void onDone(int total, int found, int checked) {
-                prog.setText("全球扫描完成 · " + found + " 处命中 / 已查 " + checked + " 站点");
-                prog.setTextColor(found > 0 ? Ui.OK : Ui.WARN);
+                doneSum[0] += checked;
+                foundSum[0] += found;
+                int left = --tablesLeft[0];
+                if (left <= 0) {
+                    prog.setText("全球扫描完成 · " + foundSum[0] + " 处命中 / 已查 " + doneSum[0] + " 站点");
+                    prog.setTextColor(foundSum[0] > 0 ? Ui.OK : Ui.WARN);
+                }
             }
-        });
+        };
     }
 
     /** 跑完才显示导出按钮；没结果就藏起来。 */

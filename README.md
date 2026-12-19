@@ -8,7 +8,7 @@
 [![Android](https://img.shields.io/badge/Android-7.0%2B-3DDC84.svg)](https://developer.android.com/)
 [![Stars](https://img.shields.io/github/stars/xqe-bkflda/charlotte?style=social)](https://github.com/xqe-bkflda/charlotte/stargazers)
 [![Downloads](https://img.shields.io/github/downloads/xqe-bkflda/charlotte/total?style=flat-square)](https://github.com/xqe-bkflda/charlotte/releases)
-[![Version](https://img.shields.io/badge/version-3.0.4--android-58a6ff.svg)](https://github.com/xqe-bkflda/charlotte/releases/latest)
+[![Version](https://img.shields.io/badge/version-3.0.5--android-58a6ff.svg)](https://github.com/xqe-bkflda/charlotte/releases/latest)
 [![Build](https://img.shields.io/badge/build-aapt2%20%2B%20javac%20%2B%20d8-orange.svg)](build.sh)
 
 [产品主页](https://xqe-bkflda.github.io/charlotte/) ·
@@ -29,7 +29,7 @@ Charlotte 不自己算签名。**它开一个真实的 WebView，让平台页面
 |---|---|---|
 | 需要 Python / pip / 命令行 | 要 | 不要，装 APK 就行 |
 | 中国平台（抖音、微博、豆瓣、TapTap…） | 静态请求全部失败 | 走真实 WebView，能出结果 |
-| 全球站点 | 静态 GET | 478 站 sherlock 站点表（继承） |
+| 全球站点 | 静态 GET | sherlock 400+ / maigret 6000+ 两张站点表（可各自开关） |
 | 数据上传 | 取决于用法 | **全本地**，不上传、不记录 |
 | 构建 | Python | 无 Gradle，aapt + javac + d8 + apksigner |
 | 依赖 | pip 若干 | 零第三方依赖 |
@@ -39,7 +39,7 @@ Charlotte 不自己算签名。**它开一个真实的 WebView，让平台页面
 ## 🔍 核心功能
 
 - **一次搜 31 个平台** —— 22 个直连 API + 9 个真实 WebView 抓取，散落的身份聚到一屏
-- **全网扫描** —— 内置 478 个 sherlock 站点，[sherlock 站点来源](https://github.com/sherlock-project/sherlock)；扫更多站点会消耗更多流量，大部分网站会误报，大部分网站国内无法访问
+- **全网扫描** —— sherlock 400+ / maigret 6000+ 两张站点表，可各自开关；[sherlock 来源](https://github.com/sherlock-project/sherlock) · [maigret 来源](https://github.com/soxoj/maigret)；扫更多站点会消耗更多流量，大部分网站会误报，大部分网站国内无法访问
 - **签名平台照样搜** —— 抖音 / 微博 / 小黑盒 / TapTap / 优酷 / 腾讯视频 / 库街区等，让平台 JS 自己算签名
 - **点搜索即授权** —— 点搜索就提示授予悬浮窗权限并跳到设置，授权回来自动开始搜索；1×1 像素 `alpha=0.01` 悬浮窗承载 WebView，退到后台也能继续跑
 - **自定义站点** —— 设置里填名字 + URL 模板（`{username}` 占位），即刻加入扫描
@@ -66,7 +66,7 @@ Charlotte 不自己算签名。**它开一个真实的 WebView，让平台页面
 
 ## 🧩 支持平台
 
-内置平台按分组如下（`Registry.java` 为准，会随版本增减）；标记 **W** 为 WebView 抓取，其余为直连。此外还有 478 个 sherlock 全球站点与任意自定义源。
+内置平台按分组如下（`Registry.java` 为准，会随版本增减）；标记 **W** 为 WebView 抓取，其余为直连。此外还有 sherlock 400+ / maigret 6000+ 全球站点与任意自定义源。
 
 | 分组 | 平台 |
 |---|---|
@@ -84,7 +84,7 @@ Charlotte 不自己算签名。**它开一个真实的 WebView，让平台页面
 **[⬇ 下载最新版 APK](https://github.com/xqe-bkflda/charlotte/releases/latest/download/charlotte-android-latest.apk)**
 
 ```
-版本 3.0.4-android（versionCode 304）
+版本 3.0.5-android（versionCode 305）
 最低 Android 7.0（API 24）
 包名 com.sherlock.android
 APK 约 130 KB
@@ -112,7 +112,7 @@ charlotte/
 │   ├── WebExtract.java        # WebView 抓取：BOOT/CALL 脚本、等真实锚点
 │   ├── Probes.java            # sherlock 式主页探测规则
 │   ├── Export.java            # 导出：HTML / TXT / JSON
-│   ├── MaigretEngine.java     # sherlock 478 站点扫描
+│   ├── MaigretEngine.java     # sherlock / maigret 双站点表扫描
 │   ├── CustomSites.java       # 用户自定义站点
 │   └── platform/*.java        # 各平台实现（直连 / 网页抓取）
 ├── assets/sites.json.gz       # 全球站点数据（由 sherlock data.json 转换）

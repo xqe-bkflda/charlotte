@@ -20,8 +20,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * maigret 式全网扫描。
  *
- * <p>数据来自 sherlock 的 <code>data.json</code>，筛出 478 条打进
- * <code>assets/sites.json.gz</code>（11.8KB）。
+ * <p>两张站点表，各自独立开关：
+ * <ul>
+ *   <li>sherlock 400+ → <code>assets/sites.json.gz</code>；maigret 6000+ → <code>assets/sites-maigret.json.gz</code></li>
+ *   <li>maigret 1437 条（从官方 data.json 筛出可自动验证的）→ <code>assets/sites-maigret.json.gz</code></li>
+ * </ul>
  * 每条规则 <code>{n,u,um,p,a,t,g}</code>：名字 / URL 模板 / 主站 / 命中串 / 缺席串 / 只看状态码 / 标签。
  *
  * <p>判定逻辑与 maigret 一致：
@@ -32,7 +35,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  *   <li>两串都没命中 → 不报告（避免假阳性）</li>
  * </ul>
  *
- * <p>只回调命中的，未命中只在收尾统计 —— 478 个站点不会刷满屏幕。
+ * <p>只回调命中的，未命中只在收尾统计 —— 数千站点不会刷满屏幕。
  */
 public final class MaigretEngine {
 
@@ -53,24 +56,29 @@ public final class MaigretEngine {
         }
     }
 
-    private static List<Site> cache;
-    private static String[] cacheTpl;
+    /** 两个独立站点表：0=sherlock(400+)，1=maigret(6000+ 源，筛出 1437 可自动验证站)。各自独立开关、独立扫描。 */
+    public static final int SHERLOCK = 0;
+    public static final int MAIGRET = 1;
+    private static final List<Site>[] caches = new List[] { null, null };
+    private static final String[][] cacheTpls = new String[][] { null, null };
 
     private static final Handler UI = new Handler(Looper.getMainLooper());
 
     private MaigretEngine() {}
 
-    /** 从 assets 读站点表（首次调用解压，之后走内存）。 */
-    public static synchronized void load(Context ctx) throws Exception {
-        if (cache != null) return;
-        // aapt 会把 assets 里的 *.gz 自动解压并改名（sites.json.gz → sites.json），
-        // 所以这里两个名字都试，且不假设一定是 gzip。
+    /** 从 assets 读指定站点表（首次调用解压，之后走内存）。 */
+    public static synchronized void load(Context ctx, int which) throws Exception {
+        if (which < 0 || which >= caches.length) return;
+        if (caches[which] != null) return;
+        // 每张表两个名字都试：aapt 可能把 *.gz 自动解压成同名无 .gz 文件。
+        // sherlock = sites.json.gz；maigret = sites-maigret.json.gz
+        String base = (which == MAIGRET) ? "sites-maigret.json" : "sites.json";
+        String gz = (which == MAIGRET) ? "sites-maigret.json.gz" : "sites.json.gz";
         InputStream raw;
         try {
-            raw = ctx.getAssets().open("sites.json");
+            raw = ctx.getAssets().open(base);
         } catch (Throwable t) {
-            raw = ctx.getAssets().open("sites.json.gz");
-            if (raw.markSupported()) raw.mark(2);
+            raw = ctx.getAssets().open(gz);
         }
         java.io.BufferedInputStream bi = new java.io.BufferedInputStream(raw, 32768);
         bi.mark(2);
@@ -97,11 +105,18 @@ public final class MaigretEngine {
                     strs(o.optJSONArray("a")),
                     o.optInt("t", 0) == 1));
         }
-        cacheTpl = tpls;
-        cache = list;
+        cacheTpls[which] = tpls;
+        caches[which] = list;
     }
 
-    public static int size() { return cache == null ? 0 : cache.size(); }
+    /** 保留无参版本：默认 sherlock 表，兼容旧调用点。 */
+    public static void load(Context ctx) throws Exception { load(ctx, SHERLOCK); }
+
+    public static int size() { return size(SHERLOCK); }
+    public static int size(int which) {
+        return (which < 0 || which >= caches.length || caches[which] == null)
+                ? 0 : caches[which].size();
+    }
 
     private static String[] strs(JSONArray a) {
         if (a == null) return new String[0];
@@ -117,7 +132,17 @@ public final class MaigretEngine {
      */
     public static void scan(final String username, final int threads,
                             final long budgetMs, final Listener l) {
-        if (cache == null) { l.onDone(0, 0, 0); return; }
+        scan(username, threads, budgetMs, SHERLOCK, l);
+    }
+
+    /** 扫描指定站点表。 */
+    public static void scan(final String username, final int threads,
+                            final long budgetMs, final int which, final Listener l) {
+        if (which < 0 || which >= caches.length || caches[which] == null) {
+            l.onDone(0, 0, 0); return;
+        }
+        final List<Site> cache = caches[which];
+        final String[] cacheTpl = cacheTpls[which];
 
         final int total = cache.size();
         final AtomicInteger done = new AtomicInteger();

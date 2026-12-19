@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Charlotte · 夏洛特 —— 一次查遍 31 个平台的用户名检索</title>
-<meta name="description" content="Charlotte 是一个 Android 用户名检索工具：输入一个昵称，一次查 31 个平台（22 个直连 API + 9 个真实 WebView 抓取），另可全网扫描 478 个 sherlock 站点。全本地，不上传数据。">
+<meta name="description" content="Charlotte 是一个 Android 用户名检索工具：输入一个昵称，一次查 31 个平台（22 个直连 API + 9 个真实 WebView 抓取），另可全网扫描 sherlock 400+ / maigret 6000+ 站点。全本地，不上传数据。">
 <link rel="icon" href="img/01-search.jpg">
 <style>
 :root{--bg:#F6F3EC;--sf:#FCFAF5;--sf2:#F1EDE3;--bd:#DDD6C7;--tx:#1C1A17;--t2:#4A453D;--td:#7D766A;--ac:#B03A2E;--ok:#2F6B45;--warn:#8A6116}
@@ -143,7 +143,7 @@ footer .gen{margin-top:14px;color:var(--td)}
 
   <div class="tags">
     <span class="tag">31 个平台 · 22 直连 + 9 网页抓取</span>
-    <span class="tag">全网扫描 478 个 sherlock 站点</span>
+    <span class="tag">全网扫描 sherlock 400+ / maigret 6000+ 站点</span>
     <span class="tag">无 Gradle · 无 AndroidX · 零依赖</span>
     <span class="tag">纯本地，不上传不记录</span>
   </div>
@@ -155,7 +155,7 @@ footer .gen{margin-top:14px;color:var(--td)}
   <h2>功能</h2>
   <div class="features">
     <div class="feature"><span class="ico">🔎</span><b>一次搜 31 个平台</b><p>22 个直连 API + 9 个真实 WebView 抓取，散落的身份聚到一屏。</p></div>
-    <div class="feature"><span class="ico">🌐</span><b>全网扫描</b><p>478 个 sherlock 站点，更多站点更耗流量，多数网站会误报且国内无法访问。</p></div>
+    <div class="feature"><span class="ico">🌐</span><b>全网扫描</b><p>sherlock 400+ / maigret 6000+ 两张站点表，可各自开关；更多站点更耗流量，多数网站会误报且国内无法访问。</p></div>
     <div class="feature"><span class="ico">🔐</span><b>签名平台照样搜</b><p>抖音、微博、小黑盒、TapTap……让平台自己的 JS 算签名。</p></div>
     <div class="feature"><span class="ico">🔑</span><b>点搜索即授权</b><p>点搜索就提示授予悬浮窗权限并跳设置，授权回来自动开始；1×1 像素悬浮窗承载 WebView。</p></div>
     <div class="feature"><span class="ico">🧩</span><b>自定义站点</b><p>填名字 + URL 模板即可加入扫描，{username} 占位符。</p></div>
@@ -165,7 +165,7 @@ footer .gen{margin-top:14px;color:var(--td)}
 
 <section>
   <h2>平台墙</h2>
-  <p class="lead-in">内置平台一览。标记 <span style="color:var(--ok);font-size:12px">W</span> 为 WebView 抓取，其余为直连；另可全网扫描 478 个 sherlock 站点。</p>
+  <p class="lead-in">内置平台一览。标记 <span style="color:var(--ok);font-size:12px">W</span> 为 WebView 抓取，其余为直连；另可全网扫描 sherlock 400+ / maigret 6000+ 站点。</p>
   <div class="logos">
     <span class="logo"><i>抖</i>抖音</span>
     <span class="logo"><i>B</i>哔哩哔哩</span>
@@ -215,7 +215,7 @@ footer .gen{margin-top:14px;color:var(--td)}
     所以 Charlotte 换个思路：开一个真实的 WebView，让页面完整跑起来。
   </p>
   <p style="margin-top:10px;color:var(--warn);font-size:13px">
-    全网扫描可加扫 478 个 sherlock 站点（<a href="https://github.com/sherlock-project/sherlock">来源</a>）。
+    全网扫描可加扫 sherlock 400+ / maigret 6000+ 两张站点表（<a href="https://github.com/sherlock-project/sherlock">sherlock</a> · <a href="https://github.com/soxoj/maigret">maigret</a>），各自独立开关。
     扫更多站点会消耗更多流量；大部分网站基于用户名做启发式判断，误报很高；大部分海外站点国内无法访问。
   </p>
 </section>
@@ -313,7 +313,7 @@ CALL  // 真正去拿结果的脚本</pre>
     </details>
 
     <details><summary>全网扫描和 31 个平台是什么关系？</summary>
-      <div class="ans">31 个平台是内置的、有专门配方的中文平台 + 常用站；全网扫描额外覆盖 478 个 sherlock 站点，按静态请求判定，扫得慢但覆盖广。注意扫描更多站点更耗流量、误报高，且大部分海外站点国内无法访问。两者独立使用。</div>
+      <div class="ans">31 个平台是内置的、有专门配方的中文平台 + 常用站；全网扫描额外覆盖 sherlock 400+ / maigret 6000+ 站点，按静态请求判定，扫得慢但覆盖广。注意扫描更多站点更耗流量、误报高，且大部分海外站点国内无法访问。两者独立使用。</div>
     </details>
 
   </div>
