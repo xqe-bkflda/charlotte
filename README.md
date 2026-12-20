@@ -90,7 +90,7 @@ Charlotte 不自己算签名。**它开一个真实的 WebView，让平台页面
 **[⬇ 下载最新版 APK](https://github.com/xqe-bkflda/charlotte/releases/latest/download/charlotte-android-latest.apk)**
 
 ```
-版本 3.0.6-android（versionCode 306）
+版本 3.0.7-android（versionCode 307）
 最低 Android 7.0（API 24）
 包名 com.sherlock.android
 APK 约 130 KB
@@ -173,6 +173,14 @@ CI 在 `.github/workflows/release.yml`：push `main` 只构建验证，push tag�
 检索结果由各平台返回，不保证准确性；平台接口与页面结构随时变化，部分来源失效属正常现象。全网扫描基于用户名启发式判断，误报率高，且大量海外站点国内无法访问；sherlock 与 maigret 两张表可在设置里各自开关。本项目与所检索平台无隶属或合作关系，名称与商标归各自所有者。
 
 **完整条款见 [DISCLAIMER.md](DISCLAIMER.md)。**
+
+## ☕ 赞助作者
+
+如果 Charlotte 帮到了你，可以请作者喝杯咖啡。收款码在 App「设置 → 赞助作者」里也能看到。
+
+<img src="assets/sponsor-qr.png" width="220" alt="赞助作者收款码">
+
+> 此码由 [Taocrypt/wxcode-studio](https://github.com/Taocrypt/wxcode-studio) 生成。
 
 ## 🙏 致谢
 

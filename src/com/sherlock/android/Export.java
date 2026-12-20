@@ -526,7 +526,7 @@ public final class Export {
     }
 
     private static String version() {
-        try { return QApp.VERSION; } catch (Throwable t) { return "3.0.6-android"; }
+        try { return QApp.VERSION; } catch (Throwable t) { return "3.0.7-android"; }
     }
 
     /** 分享/打开用。 */

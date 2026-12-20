@@ -66,6 +66,10 @@ public class SettingsPage extends ScrollView {
         root.addView(Widgets.sectionLabel(c, "自定义搜索源"));
         root.addView(customCard(c));
 
+        // ══════ 赞助作者
+        root.addView(Widgets.sectionLabel(c, "赞助作者"));
+        root.addView(sponsorCard(c));
+
         // ══════ 关于
         root.addView(Widgets.sectionLabel(c, "关于"));
         root.addView(aboutCard(c));
@@ -306,12 +310,48 @@ public class SettingsPage extends ScrollView {
         return card;
     }
 
-    /** 平台清单，按四组。 */
-    private LinearLayout platformList(Context c) {
-        LinearLayout card = Widgets.card(c, 0);
+    /** 支持的平台：默认折叠，点击展开完整清单。 */
+    private LinearLayout platformList(final Context c) {
+        final LinearLayout card = Widgets.card(c, 0);
         final Context ctx = c;
-        boolean firstGroup = true;
 
+        int count = 0;
+        for (int g = 0; g < 4; g++) count += Registry.byGroup(g).size();
+
+        // ── 折叠头：点击展开/收起
+        LinearLayout header = Widgets.hbox(c);
+        header.setPadding(Ui.dp(c, 14), Ui.dp(c, 14), Ui.dp(c, 14), Ui.dp(c, 14));
+        header.setClickable(true);
+        header.setFocusable(true);
+        LinearLayout hcol = Widgets.vbox(c);
+        hcol.setLayoutParams(new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        hcol.addView(Ui.text(c, "已支持 " + count + " 个平台 · 点击展开", 13.5f, Ui.TEXT, false));
+        TextView hnote = Ui.text(c, "短视频 / 音乐 / 社区 / 代码托管 / 主页探测",
+                11f, Ui.TEXT_FAINT, false);
+        hnote.setPadding(0, Ui.dp(c, 3), 0, 0);
+        hcol.addView(hnote);
+        header.addView(hcol);
+        final TextView arrow = Ui.text(c, "▾", 18f, Ui.ACCENT_2, true);
+        arrow.setPadding(Ui.dp(c, 10), 0, 0, 0);
+        header.addView(arrow);
+        card.addView(header);
+
+        // ── 折叠内容：完整平台清单，默认收起
+        final LinearLayout contentList = Widgets.vbox(c);
+        contentList.setVisibility(View.GONE);
+        card.addView(contentList);
+
+        final boolean[] expanded = { false };
+        header.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) {
+                expanded[0] = !expanded[0];
+                contentList.setVisibility(expanded[0] ? View.VISIBLE : View.GONE);
+                arrow.setText(expanded[0] ? "▴" : "▾");
+            }
+        });
+
+        boolean firstGroup = true;
         for (int g = 0; g < 4; g++) {
             List<Platform> ps = Registry.byGroup(g);
             if (ps.isEmpty()) continue;
@@ -321,14 +361,14 @@ public class SettingsPage extends ScrollView {
                 div.setBackgroundColor(Ui.SURFACE_2);
                 div.setLayoutParams(new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(c, 8)));
-                card.addView(div);
+                contentList.addView(div);
             }
             firstGroup = false;
 
             TextView gh = Ui.text(c, Registry.GROUP_NAMES[g], 11f, Ui.TEXT_FAINT, true);
             gh.setLetterSpacing(0.05f);
             gh.setPadding(Ui.dp(c, 14), Ui.dp(c, 12), Ui.dp(c, 14), Ui.dp(c, 6));
-            card.addView(gh);
+            contentList.addView(gh);
 
             for (int i = 0; i < ps.size(); i++) {
                 final Platform p = ps.get(i);
@@ -361,9 +401,9 @@ public class SettingsPage extends ScrollView {
                 int tc = login ? (Logins.has(p.id) ? Ui.OK : Ui.WARN)
                                : (web ? Ui.TEXT_DIM : Ui.TEXT_FAINT);
                 row.addView(Ui.text(c, tag, 11f, tc, false));
-                card.addView(row);
+                contentList.addView(row);
 
-                if (i < ps.size() - 1) card.addView(Widgets.rowDivider(c, 14));
+                if (i < ps.size() - 1) contentList.addView(Widgets.rowDivider(c, 14));
             }
         }
         return card;
@@ -403,6 +443,70 @@ public class SettingsPage extends ScrollView {
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             c.startActivity(i);
         } catch (Throwable ignored) {}
+    }
+
+    /** 赞助作者：收款码放 assets，点击放大。 */
+    private LinearLayout sponsorCard(final Context c) {
+        LinearLayout card = Widgets.card(c, 14);
+        card.addView(Ui.text(c, "赞助作者", 14f, Ui.TEXT, true));
+        TextView tip = Ui.text(c, "如果 Sherlock 帮到了你，可以请作者喝杯咖啡。",
+                11.5f, Ui.TEXT_DIM, false);
+        tip.setPadding(0, Ui.dp(c, 6), 0, 0);
+        card.addView(tip);
+
+        android.widget.ImageView qr = new android.widget.ImageView(c);
+        int size = Ui.dp(c, 210);
+        qr.setLayoutParams(new LinearLayout.LayoutParams(size, size));
+        LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) qr.getLayoutParams();
+        lp.gravity = android.view.Gravity.CENTER_HORIZONTAL;
+        lp.topMargin = Ui.dp(c, 14);
+        lp.bottomMargin = Ui.dp(c, 8);
+        qr.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        qr.setBackground(Ui.round(Ui.SURFACE, 8, c));
+        qr.setClickable(true);
+        qr.setFocusable(true);
+        try {
+            android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeStream(
+                    c.getAssets().open("sponsor-qr.png"));
+            if (bm != null) qr.setImageBitmap(bm);
+        } catch (Throwable ignored) {}
+        card.addView(qr);
+
+        TextView credit = Ui.text(c, "此码由 Taocrypt/wxcode-studio 生成",
+                10.5f, Ui.TEXT_FAINT, false);
+        credit.setGravity(android.view.Gravity.CENTER);
+        card.addView(credit);
+
+        qr.setOnClickListener(new View.OnClickListener() {
+            public void onClick(View v) { showQrDialog(c); }
+        });
+        return card;
+    }
+
+    /** 点击收款码，弹出全屏预览。 */
+    private void showQrDialog(Context c) {
+        android.widget.ImageView big = new android.widget.ImageView(c);
+        int size = Ui.dp(c, 300);
+        big.setLayoutParams(new android.view.ViewGroup.LayoutParams(size, size));
+        big.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        big.setAdjustViewBounds(true);
+        try {
+            android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeStream(
+                    c.getAssets().open("sponsor-qr.png"));
+            if (bm != null) big.setImageBitmap(bm);
+        } catch (Throwable ignored) {}
+        LinearLayout box = Widgets.vbox(c);
+        box.setPadding(Ui.dp(c, 20), Ui.dp(c, 20), Ui.dp(c, 20), Ui.dp(c, 12));
+        box.setGravity(android.view.Gravity.CENTER_HORIZONTAL);
+        box.addView(big);
+        TextView cap = Ui.text(c, "此码由 Taocrypt/wxcode-studio 生成", 11f, Ui.TEXT_DIM, false);
+        cap.setPadding(0, Ui.dp(c, 10), 0, 0);
+        box.addView(cap);
+        new android.app.AlertDialog.Builder(c)
+                .setTitle("赞助作者")
+                .setView(box)
+                .setPositiveButton("关闭", null)
+                .show();
     }
 
     /** 关于。 */
